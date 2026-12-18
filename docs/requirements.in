@@ -1,0 +1,7 @@
+Sphinx>=7.4,<9
+myst-parser
+pydata-sphinx-theme
+sphinx-copybutton
+sphinx-design
+sphinx-multiversion
+jsonschema

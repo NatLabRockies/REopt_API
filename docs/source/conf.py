@@ -6,9 +6,7 @@ extensions = [
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_design",
-    "sphinxcontrib.openapi",
     "sphinx.ext.mathjax",
-    "sphinx.ext.intersphinx",
     "sphinx_multiversion",
 ]
 
@@ -28,7 +26,7 @@ source_suffix = {
 }
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "archive/*", "includes/*"]
+exclude_patterns = ["includes/**", "_generated/**", "archive/**", "Thumbs.db", ".DS_Store"]
 
 html_theme = "pydata_sphinx_theme"
 html_static_path = ["_static"]
@@ -38,7 +36,7 @@ html_title = "REopt Documentation"
 html_context = {
     "github_user": "NatLabRockies",
     "github_repo": "REopt_API",
-    "github_version": "main",
+    "github_version": "master",
     "doc_path": "docs/source",
 }
 
@@ -70,11 +68,11 @@ html_sidebars = {
     ]
 }
 
-# Earlier release lines predate this scaffold; multiversion also requires conf.py in each ref.
-smv_branch_whitelist = r"^main$"
-smv_tag_whitelist = r"^v3\.(?:2[5-9]|[3-9]\d|[1-9]\d{2,})\.\d+$"
-smv_remote_whitelist = r"^origin$"
+smv_branch_whitelist = r"^master$"
+smv_tag_whitelist = r"^v[0-9]+\.[0-9]+\.[0-9]+$"
+smv_remote_whitelist = r"(?!)"
 smv_released_pattern = r"^refs/tags/v.*$"
+smv_outputdir_format = "{ref.name}"
 
 linkcheck_ignore = []
 
@@ -96,3 +94,16 @@ latex_elements = {
 \usepackage{booktabs}
 """,
 }
+
+
+def configure_sidebar(app, pagename, templatename, context, doctree):
+    current_version = context.get("current_version")
+    if current_version and current_version.is_released:
+        context["theme_use_edit_page_button"] = False
+    context["reopt_pdf_available"] = app.config.reopt_pdf_available
+
+
+def setup(app):
+    app.add_config_value("reopt_pdf_available", False, "html")
+    # Read the page's release status after sphinx-multiversion populates the context.
+    app.connect("html-page-context", configure_sidebar, priority=600)

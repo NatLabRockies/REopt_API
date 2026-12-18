@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NatLabRockies/REopt_API/docs/contracts/v1/resolved_inputs",
+  "$ref": "common#/$defs/envelope",
+  "required": ["reopt_jl"],
+  "properties": {
+    "reopt_jl": {"$ref": "common#/$defs/package"},
+    "groups": {
+      "additionalProperties": {
+        "type": "object",
+        "required": ["fields", "constraints"],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "allOf": [{"$ref": "common#/$defs/field"}, {"$ref": "common#/$defs/input"}],
+              "required": ["declaration", "effective_api"],
+              "properties": {
+                "declaration": {"$ref": "common#/$defs/default"},
+                "effective_api": {
+                  "type": "object",
+                  "required": ["default", "explicit_values", "rules"],
+                  "properties": {
+                    "default": {"$ref": "common#/$defs/default"},
+                    "explicit_values": {"enum": ["preserved", "overridden", "conditional"]},
+                    "rules": {"type": "array", "items": {"$ref": "common#/$defs/rule"}}
+                  },
+                  "if": {"properties": {"explicit_values": {"enum": ["overridden", "conditional"]}}},
+                  "then": {"properties": {"rules": {"minItems": 1}}},
+                  "additionalProperties": false
+                },
+                "julia_for_api": {"$ref": "common#/$defs/default"},
+                "standalone_julia": {"$ref": "common#/$defs/default"},
+                "web_tool_prefill": {
+                  "type": "object",
+                  "required": ["default", "probe_ids"],
+                  "properties": {
+                    "default": {"$ref": "common#/$defs/default"},
+                    "probe_ids": {
+                      "type": "array", "minItems": 1, "uniqueItems": true,
+                      "items": {"$ref": "common#/$defs/text"}
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "unevaluatedProperties": false
+            }
+          },
+          "constraints": {"$ref": "common#/$defs/constraints"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

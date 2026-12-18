@@ -1,0 +1,66 @@
+{
+  "fields": {
+    "PV": {
+      "inputs": {
+        "installed_cost_per_kw": "USD/kW",
+        "operating_reserve_required_fraction": null,
+        "tilt": "degrees"
+      },
+      "outputs": {"size_kw": "kW"}
+    },
+    "ElectricStorage": {
+      "inputs": {"installed_cost_per_kw": "USD/kW", "installed_cost_per_kwh": "USD/kWh"},
+      "outputs": {"size_kwh": "kWh"}
+    },
+    "Generator": {
+      "inputs": {
+        "installed_cost_per_kw": "USD/kW",
+        "replace_cost_per_kw": "USD/kW",
+        "sells_energy_back_to_grid": null
+      },
+      "outputs": {"size_kw": "kW"}
+    },
+    "CHP": {
+      "inputs": {"fuel2_type": null, "fuel2_cost_per_mmbtu": "USD/MMBtu", "prime_mover": null},
+      "outputs": {"size_kw": "kW"}
+    }
+  },
+  "cases": [
+    {"id": "pv-grid", "topic": "PV", "inputs": {"PV": {"array_type": 1, "operating_reserve_required_fraction": 0.1}},
+     "expected": {"PV.tilt": 20, "PV.operating_reserve_required_fraction": 0}, "absent": ["PV.installed_cost_per_kw"]},
+    {"id": "pv-off-grid", "topic": "PV", "inputs": {"off_grid": true, "PV": [
+      {"name": "fixed", "array_type": 1}, {"name": "tracking", "array_type": 2, "can_net_meter": true, "operating_reserve_required_fraction": 0.1}]},
+     "expected": {"PV.0.name": "fixed", "PV.0.tilt": 20, "PV.0.operating_reserve_required_fraction": 0.25, "PV.1.name": "tracking", "PV.1.tilt": 0, "PV.1.can_net_meter": false, "PV.1.operating_reserve_required_fraction": 0.1}},
+    {"id": "pv-explicit-tilt", "topic": "PV", "inputs": {"PV": {"tilt": 15}}, "expected": {"PV.tilt": 15}},
+    {"id": "pv-duplicate-name", "topic": "PV", "inputs": {"PV": [{"name": "same"}, {"name": "same"}]},
+     "stage": "clean_fields", "error": ["PV", "Duplicate PV name"]},
+    {"id": "storage-omitted", "topic": "ElectricStorage", "inputs": {"ElectricStorage": {}}, "expected": {},
+     "absent": ["ElectricStorage.installed_cost_per_kw", "ElectricStorage.installed_cost_per_kwh"]},
+    {"id": "storage-explicit", "topic": "ElectricStorage", "inputs": {"ElectricStorage": {"installed_cost_per_kw": 450, "installed_cost_per_kwh": 300, "installed_cost_constant": 0}},
+     "expected": {"ElectricStorage.installed_cost_per_kw": 450, "ElectricStorage.installed_cost_per_kwh": 300, "ElectricStorage.installed_cost_constant": 0}},
+    {"id": "storage-negative-cost", "topic": "ElectricStorage", "inputs": {"ElectricStorage": {"installed_cost_per_kw": -1}},
+     "stage": "clean_fields", "error": ["ElectricStorage", "installed_cost_per_kw"]},
+    {"id": "generator-grid-outage", "topic": "Generator", "inputs": {"Generator": {"only_runs_during_grid_outage": true}},
+     "expected": {"Generator.installed_cost_per_kw": 650, "Generator.replace_cost_per_kw": 0, "Generator.sells_energy_back_to_grid": false}},
+    {"id": "generator-grid-continuous", "topic": "Generator", "inputs": {"Generator": {"only_runs_during_grid_outage": false}},
+     "expected": {"Generator.installed_cost_per_kw": 800}},
+    {"id": "generator-off-grid", "topic": "Generator", "inputs": {"off_grid": true, "Generator": {}},
+     "expected": {"Generator.installed_cost_per_kw": 880, "Generator.replace_cost_per_kw": 880, "Generator.replacement_year": 10}},
+    {"id": "generator-explicit-replacement", "topic": "Generator", "inputs": {"off_grid": true, "Generator": {"installed_cost_per_kw": 900, "replace_cost_per_kw": 321}},
+     "expected": {"Generator.installed_cost_per_kw": 900, "Generator.replace_cost_per_kw": 321}},
+    {"id": "generator-explicit-zero", "topic": "Generator", "inputs": {"Generator": {"installed_cost_per_kw": 0, "sells_energy_back_to_grid": true}},
+     "expected": {"Generator.installed_cost_per_kw": 0, "Generator.sells_energy_back_to_grid": true}},
+    {"id": "generator-negative-cost", "topic": "Generator", "inputs": {"Generator": {"installed_cost_per_kw": -1}},
+     "stage": "clean_fields", "error": ["Generator", "installed_cost_per_kw"]},
+    {"id": "chp-single", "topic": "CHP", "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7}},
+     "expected": {}, "absent": ["CHP.fuel2_type", "CHP.fuel2_cost_per_mmbtu", "CHP.prime_mover"]},
+    {"id": "chp-dual", "topic": "CHP", "inputs": {"CHP": {"prime_mover": "micro_turbine", "fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5}},
+     "expected": {"CHP.prime_mover": "micro_turbine", "CHP.fuel2_type": "natural_gas", "CHP.fuel2_cost_per_mmbtu": [9]}},
+    {"id": "chp-explicit-fuel", "topic": "CHP", "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_type": "propane", "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5}},
+     "expected": {"CHP.fuel2_type": "propane"}},
+    {"id": "chp-missing-price", "topic": "CHP", "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_type": "natural_gas", "fuel2_switch_start_year": 5}},
+     "stage": "clean", "error": ["CHP", "fuel2_cost_per_mmbtu"]},
+    {"id": "chp-switch-and-limit", "topic": "CHP", "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5, "fuel_max_period": "month", "fuel_max_mmbtu_per_period": 100}},
+     "stage": "clean", "error": ["CHP", "fuel2_switch_start_year"]}
+  ]
+}

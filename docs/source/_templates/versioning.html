@@ -1,15 +1,18 @@
+{% if reopt_pdf_available or (current_version is defined and versions is defined) %}
 <div class="sidebar-version-box mt-3 pt-3" style="border-top: 1px solid var(--pst-color-border);">
+  {% if reopt_pdf_available %}
   <p class="fw-semibold mb-2">Offline Manual</p>
   <a href="{{ pathto('_static/reopt-user-manual.pdf', 1) }}" class="btn btn-sm btn-primary w-100 mb-3">
-    Download PDF ({{ current_version.name if current_version else 'latest' }})
+    Download PDF{% if current_version is defined %} ({{ current_version.name }}){% endif %}
   </a>
+  {% endif %}
 
-  {% if versions %}
+  {% if current_version is defined and versions is defined %}
   <p class="fw-semibold mb-2">Version: {{ current_version.name }}</p>
   <select class="form-select form-select-sm" aria-label="Documentation version" onchange="window.location.href=this.value">
     {% for item in versions.branches %}
     <option value="{{ item.url }}" {% if item.name == current_version.name %}selected{% endif %}>
-      {{ item.name }} (dev)
+      {{ item.name }} (development)
     </option>
     {% endfor %}
     {% for item in versions.tags|reverse %}
@@ -20,3 +23,4 @@
   </select>
   {% endif %}
 </div>
+{% endif %}

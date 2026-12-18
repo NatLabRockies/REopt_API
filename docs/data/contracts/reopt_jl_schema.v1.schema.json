@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NatLabRockies/REopt_API/docs/contracts/v1/reopt_jl_schema",
+  "$ref": "common#/$defs/envelope",
+  "required": ["reopt_jl"],
+  "properties": {
+    "reopt_jl": {"$ref": "common#/$defs/package"},
+    "groups": {
+      "additionalProperties": {
+        "type": "object",
+        "required": ["fields", "constraints"],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "allOf": [{"$ref": "common#/$defs/field"}, {"$ref": "common#/$defs/input"}],
+              "required": ["standalone_julia"],
+              "properties": {"standalone_julia": {"$ref": "common#/$defs/default"}},
+              "unevaluatedProperties": false
+            }
+          },
+          "constraints": {"$ref": "common#/$defs/constraints"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

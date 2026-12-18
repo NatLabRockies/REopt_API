@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NatLabRockies/REopt_API/docs/contracts/v1/common",
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+    "field_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]*$"},
+    "field_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/field_id"}},
+    "source": {
+      "type": "object",
+      "required": ["layer", "file", "symbol"],
+      "properties": {
+        "layer": {"enum": ["api", "julia", "web_tool"]},
+        "file": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$"},
+        "symbol": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    },
+    "package": {
+      "type": "object",
+      "required": ["version", "tree_hash"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9][A-Za-z0-9.+-]*)?$"},
+        "tree_hash": {"type": "string", "pattern": "^[a-f0-9]{40}$"}
+      },
+      "additionalProperties": false
+    },
+    "envelope": {
+      "type": "object",
+      "required": ["schema_version", "api_major", "scope", "groups"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "api_major": {"const": 3},
+        "scope": {"enum": ["pilot", "full"]},
+        "groups": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/name"}
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["status", "label"],
+          "properties": {"status": {"const": "known"}, "label": {"$ref": "#/$defs/text"}},
+          "additionalProperties": false
+        },
+        {
+          "required": ["status"],
+          "properties": {"status": {"enum": ["unitless", "not_applicable"]}},
+          "additionalProperties": false
+        },
+        {
+          "required": ["status", "reason"],
+          "properties": {"status": {"const": "unknown"}, "reason": {"$ref": "#/$defs/text"}},
+          "additionalProperties": false
+        }
+      ]
+    },
+    "field": {
+      "type": "object",
+      "required": ["id", "native_type", "shape", "description", "units", "source"],
+      "properties": {
+        "id": {"$ref": "#/$defs/field_id"},
+        "native_type": {"$ref": "#/$defs/text"},
+        "shape": {
+          "type": "object",
+          "minProperties": 1,
+          "anyOf": [{"required": ["type"]}, {"required": ["anyOf"]}, {"required": ["oneOf"]}]
+        },
+        "description": {"$ref": "#/$defs/text"},
+        "units": {"$ref": "#/$defs/units"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/field_id"},
+      "additionalProperties": {"type": ["boolean", "number", "string", "null"]}
+    },
+    "rule": {
+      "type": "object",
+      "required": ["description", "source", "probe_ids"],
+      "properties": {
+        "description": {"$ref": "#/$defs/text"},
+        "when": {"$ref": "#/$defs/conditions"},
+        "dependencies": {"$ref": "#/$defs/field_ids"},
+        "source": {"$ref": "#/$defs/source"},
+        "probe_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+      },
+      "additionalProperties": false
+    },
+    "input": {
+      "required": ["accepts_null", "omission", "required_when", "bounds", "choices"],
+      "properties": {
+        "accepts_null": {"type": "boolean"},
+        "omission": {"enum": ["allowed", "invalid", "conditional"]},
+        "required_when": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
+        "bounds": {
+          "type": "object",
+          "properties": {
+            "minimum": {"type": "number"},
+            "exclusive_minimum": {"type": "number"},
+            "maximum": {"type": "number"},
+            "exclusive_maximum": {"type": "number"}
+          },
+          "additionalProperties": false
+        },
+        "choices": {"type": "array", "uniqueItems": true}
+      },
+      "if": {"properties": {"omission": {"const": "conditional"}}, "required": ["omission"]},
+      "then": {"properties": {"required_when": {"minItems": 1}}},
+      "else": {"properties": {"required_when": {"maxItems": 0}}}
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["possible_sets", "rules"],
+      "properties": {
+        "possible_sets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"$ref": "#/$defs/name"}
+          }
+        },
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+      },
+      "if": {"properties": {"possible_sets": {"minItems": 1}}},
+      "then": {"properties": {"rules": {"minItems": 1}}},
+      "additionalProperties": false
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["value", "probe_id"],
+      "properties": {"value": true, "probe_id": {"$ref": "#/$defs/text"}}
+    },
+    "default": {
+      "type": "object",
+      "required": ["kind", "source"],
+      "properties": {"source": {"$ref": "#/$defs/source"}},
+      "oneOf": [
+        {
+          "required": ["value"],
+          "properties": {"kind": {"const": "static"}, "value": true}
+        },
+        {
+          "required": ["cases"],
+          "properties": {
+            "kind": {"const": "conditional"},
+            "cases": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/outcome",
+                "required": ["when"],
+                "properties": {"when": {"$ref": "#/$defs/conditions"}},
+                "unevaluatedProperties": false
+              }
+            },
+            "fallback": {"$ref": "#/$defs/outcome", "unevaluatedProperties": false},
+            "domains": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {"$ref": "#/$defs/field_id"},
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {"type": ["boolean", "number", "string", "null"]}
+              }
+            }
+          },
+          "oneOf": [{"required": ["fallback"]}, {"required": ["domains"]}]
+        },
+        {
+          "required": ["reference", "keys"],
+          "properties": {
+            "kind": {"const": "lookup"},
+            "reference": {"$ref": "#/$defs/source"},
+            "keys": {"$ref": "#/$defs/field_ids"}
+          }
+        },
+        {
+          "required": ["implementation", "dependencies"],
+          "properties": {
+            "kind": {"const": "calculated"},
+            "implementation": {"$ref": "#/$defs/source"},
+            "dependencies": {"$ref": "#/$defs/field_ids"}
+          }
+        },
+        {"properties": {"kind": {"enum": ["required", "none"]}}}
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

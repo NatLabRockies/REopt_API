@@ -70,6 +70,7 @@ instance/
 # Sphinx documentation
 docs/_build/
 /.venv-docs/
+/docs/migration_raw/
 
 # PyBuilder
 target/

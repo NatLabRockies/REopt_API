@@ -10,4 +10,5 @@ user-guide/index
 technologies/index
 api-reference/index
 julia-package/index
+developer-guide/index
 ```
