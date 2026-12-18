@@ -5,6 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from .bootstrap_export import ComposeRun
 from .generate_doc_tables import DOCS, TOPICS, generate, verify_rendered
 
 
@@ -39,8 +40,7 @@ def build_html(staged):
             raise RuntimeError(f"Sphinx did not produce {page.name}")
 
 
-def publish(staged, previous):
-    destination = BUILD / "pilot"
+def publish(staged, destination, previous):
     if destination.exists():
         destination.rename(previous)
     try:
@@ -51,8 +51,19 @@ def publish(staged, previous):
         raise
 
 
+def run_compose_exports(root, api, julia):
+    with ComposeRun(root, api, julia) as compose:
+        compose.run("up", "-d", "--wait", "--wait-timeout", "60", "database")
+        compose.run("run", "--rm", "--no-deps", "--pull", "never", "api",
+                    "python", "-m", "docs.tools.export_api_schema", "--scope", "pilot", "--out", "/out", "--database", "compose")
+        compose.run("run", "--rm", "--no-deps", "--pull", "never", "julia",
+                    "julia", "--startup-file=no", "--project=/opt/julia_src", "/repo/docs/tools/export_reopt_jl_schema.jl",
+                    "--scope", "pilot", "--out", "/out")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Run the native Phase 2B exports and stage a strict HTML preview")
+    parser = argparse.ArgumentParser(description="Run the Phase 2B exports and stage a strict HTML preview")
+    parser.add_argument("--backend", choices=("native", "compose"), default="native")
     parser.add_argument("--api-python", default=sys.executable)
     parser.add_argument("--julia", default="julia")
     parser.add_argument("--julia-project", type=Path, default=REPO / "julia_src")
@@ -63,20 +74,24 @@ def main():
         api, julia, staged = (Path(run) / name for name in ("api", "julia", "site"))
         for directory in (api, julia, staged):
             directory.mkdir()
-        subprocess.run(
-            [args.api_python, "-m", "docs.tools.export_api_schema", "--scope", "pilot", "--out", str(api)],
-            cwd=REPO, check=True,
-        )
-        subprocess.run(
-            [args.julia, *args.julia_arg, "--startup-file=no", f"--project={(DOCS / args.julia_project).resolve()}",
-             str(DOCS / "tools" / "export_reopt_jl_schema.jl"), "--scope", "pilot", "--out", str(julia)],
-            cwd=REPO, check=True,
-        )
-        generate(api, julia, staged)
+        if args.backend == "compose":
+            run_compose_exports(Path(run), api, julia)
+        else:
+            subprocess.run(
+                [args.api_python, "-m", "docs.tools.export_api_schema", "--scope", "pilot", "--out", str(api)],
+                cwd=REPO, check=True,
+            )
+            subprocess.run(
+                [args.julia, *args.julia_arg, "--startup-file=no", f"--project={(DOCS / args.julia_project).resolve()}",
+                 str(DOCS / "tools" / "export_reopt_jl_schema.jl"), "--scope", "pilot", "--out", str(julia)],
+                cwd=REPO, check=True,
+            )
+        generate(api, julia, staged, runtime=args.backend)
         build_html(staged)
         verify_rendered(staged)
-        publish(staged, Path(run) / "previous")
-    print("Pilot staged in docs/build/pilot. Review docs/build/pilot/report.md.")
+        name = "pilot-compose" if args.backend == "compose" else "pilot"
+        publish(staged, BUILD / name, Path(run) / "previous")
+    print(f"Pilot staged in docs/build/{name}. Review docs/build/{name}/report.md.")
 
 
 if __name__ == "__main__":

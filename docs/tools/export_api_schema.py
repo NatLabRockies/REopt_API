@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -159,26 +160,52 @@ def collect(fixture):
     }
 
 
+def export_from(database, data, fixture):
+    configure_api_probe(database)
+    try:
+        create_probe_tables(data)
+        return collect(fixture)
+    finally:
+        connections.close_all()
+
+
+def compose_database():
+    password = Path("/run/secrets/pilot_db_password").read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"[a-f0-9]{48}", password):
+        raise ValueError("Missing or invalid per-run Compose pilot credential")
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "docs_pilot",
+        "HOST": "database",
+        "PORT": 5432,
+        "USER": "docs_pilot",
+        "PASSWORD": password,
+        "OPTIONS": {"sslmode": "disable", "connect_timeout": 5},
+    }, Path("/var/lib/postgresql/18/docker")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Export locally probed v3 pilot metadata")
+    parser = argparse.ArgumentParser(description="Export v3 pilot metadata from a disposable cluster")
     parser.add_argument("--scope", choices=("pilot",), required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--database", choices=("native", "compose"), default="native")
     args = parser.parse_args()
     if not args.out.is_dir() or any(args.out.iterdir()):
         parser.error("--out must be an existing empty staging directory")
-    bin_dir = os.environ.get("REOPT_PILOT_PG_BIN")
-    if not bin_dir:
-        parser.error("set REOPT_PILOT_PG_BIN to a PostgreSQL 18 binary directory")
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    with temporary_postgres(Path(bin_dir)) as (database, data):
-        configure_api_probe(database)
-        try:
-            create_probe_tables(data)
-            documents = collect(fixture)
-        finally:
-            connections.close_all()
+    if args.database == "compose":
+        database, data = compose_database()
+        documents = export_from(database, data, fixture)
+    else:
+        bin_dir = os.environ.get("REOPT_PILOT_PG_BIN")
+        if not bin_dir:
+            parser.error("set REOPT_PILOT_PG_BIN to a PostgreSQL 18 binary directory")
+        with temporary_postgres(Path(bin_dir)) as (database, data):
+            documents = export_from(database, data, fixture)
     for name, document in documents.items():
-        (args.out / name).write_text(json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+        (args.out / name).write_text(
+            json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n",
+        )
 
 
 if __name__ == "__main__":

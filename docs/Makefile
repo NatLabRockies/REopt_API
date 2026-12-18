@@ -7,10 +7,10 @@ SPHINX = $(PYTHON) -m sphinx
 SOURCEDIR = source
 BUILDDIR = build
 
-.PHONY: help clean html latexpdf linkcheck test-scaffold test-contract preview-generator test-julia-pilot test-api-pilot-metadata test-api-pilot-validation pilot test-pilot
+.PHONY: help clean html latexpdf linkcheck test-scaffold test-contract preview-generator test-julia-pilot test-api-pilot-metadata test-api-pilot-validation bootstrap-export check-export-config pilot pilot-compose test-pilot
 
 help:
-	@echo "Targets: html | latexpdf | linkcheck | test-scaffold | test-contract | preview-generator | test-julia-pilot | test-api-pilot-metadata | test-api-pilot-validation | pilot | test-pilot | clean"
+	@echo "Targets: html | latexpdf | linkcheck | test-scaffold | test-contract | preview-generator | test-julia-pilot | test-api-pilot-metadata | test-api-pilot-validation | bootstrap-export | check-export-config | pilot | pilot-compose | test-pilot | clean"
 
 clean:
 	rm -rf $(BUILDDIR)
@@ -42,8 +42,17 @@ test-api-pilot-metadata:
 test-api-pilot-validation:
 	cd .. && $(PYTHON) -m unittest discover -s docs/tests -p test_api_pilot_validation.py
 
+bootstrap-export:
+	cd .. && $(PYTHON) -m docs.tools.bootstrap_export
+
+check-export-config:
+	cd .. && $(PYTHON) -m docs.tools.bootstrap_export --check-config
+
 pilot:
 	cd .. && $(PYTHON) -m docs.tools.run_pilot --api-python "$(API_PYTHON)" --julia "$(JULIA)" --julia-project "$(JULIA_PROJECT)" $(PILOT_JULIA_ARGS)
+
+pilot-compose:
+	cd .. && $(PYTHON) -m docs.tools.run_pilot --backend compose
 
 test-pilot:
 	cd .. && $(PYTHON) -m unittest discover -s docs/tests -p test_pilot.py

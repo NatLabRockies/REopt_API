@@ -50,10 +50,15 @@ def create_probe_tables(expected_directory: Path) -> None:
     from reoptjl.models import APIMeta
 
     with connection.cursor() as cursor:
-        cursor.execute("SHOW data_directory")
+        cursor.execute("SELECT current_setting('data_directory'), current_setting('server_version_num'), "
+                       "current_database(), current_user")
         row = cursor.fetchone()
-        if not row or Path(row[0]).resolve() != expected_directory:
+        if (not row or Path(row[0]).resolve() != expected_directory
+                or int(row[1]) // 10_000 != 18 or row[2:] != (connection.settings_dict["NAME"], connection.settings_dict["USER"])):
             raise RuntimeError("Refusing to initialize any database other than the disposable cluster")
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_tables WHERE schemaname = 'public')")
+        if cursor.fetchone() != (False,):
+            raise RuntimeError("Refusing to initialize a database with existing public tables")
     with connection.schema_editor() as editor:
         editor.create_model(APIMeta)
 

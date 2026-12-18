@@ -20,6 +20,13 @@ def setUpModule():
 
 
 class ApiPilotValidationTest(unittest.TestCase):
+    def test_existing_tables_block_probe_initialization(self):
+        with connections["default"].cursor() as cursor:
+            cursor.execute("SHOW data_directory")
+            directory, = cursor.fetchone()
+        with self.assertRaisesRegex(RuntimeError, "existing public tables"):
+            create_probe_tables(Path(directory).resolve())
+
     def probe(self, payload, expected_stage="accepted"):
         stage, result = observe_api_case(payload)
         self.assertEqual(stage, expected_stage, result)

@@ -1,0 +1,72 @@
+services:
+  api:
+    image: "reopt-docs-api:${DOCS_API_IMAGE_TAG:?required}"
+    build:
+      context: .
+      dockerfile: containers/api.Dockerfile
+    working_dir: /repo
+    command: ["python", "-m", "unittest", "discover", "-s", "docs/tests", "-p", "test_api_pilot_metadata.py"]
+    networks: [pilot]
+    secrets: [pilot_db_password]
+    volumes:
+      - ../reoptjl:/repo/reoptjl:ro
+      - ../ghpghx:/repo/ghpghx:ro
+      - ../reo:/repo/reo:ro
+      - ./tools:/repo/docs/tools:ro
+      - ./data:/repo/docs/data:ro
+      - ./tests:/repo/docs/tests:ro
+      - type: bind
+        source: "${DOCS_API_OUT:?required}"
+        target: /out
+        bind:
+          create_host_path: false
+
+  julia:
+    image: "reopt-docs-julia:${DOCS_JULIA_IMAGE_TAG:?required}"
+    build:
+      context: ../julia_src
+      dockerfile: ../docs/containers/julia.Dockerfile
+      args:
+        JULIA_VERSION: "${DOCS_JULIA_VERSION:?required}"
+    working_dir: /repo
+    command: ["julia", "--startup-file=no", "--project=/opt/julia_src", "/repo/docs/tests/julia_pilot.jl"]
+    networks: [pilot]
+    volumes:
+      - ../julia_src/Project.toml:/repo/julia_src/Project.toml:ro
+      - ../julia_src/Manifest.toml:/repo/julia_src/Manifest.toml:ro
+      - ./tools:/repo/docs/tools:ro
+      - ./data:/repo/docs/data:ro
+      - ./tests:/repo/docs/tests:ro
+      - type: bind
+        source: "${DOCS_JULIA_OUT:?required}"
+        target: /out
+        bind:
+          create_host_path: false
+
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: docs_pilot
+      POSTGRES_USER: docs_pilot
+      POSTGRES_PASSWORD_FILE: /run/secrets/pilot_db_password
+      PGDATA: /var/lib/postgresql/18/docker
+    secrets: [pilot_db_password]
+    networks: [pilot]
+    volumes:
+      - pilot_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "docs_pilot", "-d", "docs_pilot"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+networks:
+  pilot:
+    internal: true
+
+volumes:
+  pilot_db:
+
+secrets:
+  pilot_db_password:
+    file: "${DOCS_DB_PASSWORD_FILE:?required}"

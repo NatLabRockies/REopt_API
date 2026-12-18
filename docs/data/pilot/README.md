@@ -33,6 +33,21 @@ make -C docs test-pilot
 
 The pilot runner uses fresh staging directories. It replaces `docs/build/pilot/` only after both exporters, contract and fixture comparisons, and the warning-free Sphinx build succeed. Review `docs/build/pilot/report.md` and `docs/build/pilot/html/index.html`. The fixture expectations in `api.json` and `julia.json` are independent of observed output. The report lists omitted fields by count and the evidence JSON lists their names. Only selected fields are covered; it is not a full API reference.
 
+## Check and bootstrap the Compose environment
+
+```bash
+# Requires the Compose CLI, but not a running Docker engine.
+make -C docs check-export-config
+
+# Requires a Linux Docker engine and dependency download access.
+make -C docs bootstrap-export
+make -C docs pilot-compose
+```
+
+The offline check resolves the actual Compose configuration, derives the Julia version from the checked-in manifest, and rejects published ports, external service networks, writable repository binds, and shared exporter output mounts. Bootstrap uses a unique project name and an empty env file instead of the application's `.env`. It builds the pinned API and Julia images, smoke-tests them without starting PostgreSQL, and tears down only its own project. The Docker build contexts include only the API requirements or the Julia project and manifest.
+
+`pilot-compose` uses the bootstrapped images and waits for a new PostgreSQL 18 service on the private project network. The API exporter accepts only the project database service and its per-run secret, checks that the database is fresh, and rolls back every probe. Both exporters write to separate empty staging directories. The runner tears down its containers and database volume before generating and verifying the HTML, even if an exporter fails. It stages the result in `docs/build/pilot-compose/` without replacing the native `docs/build/pilot/` review artifacts. The first live Linux run matched all staged native JSON and Markdown fragments byte for byte. The framework approval is recorded in [AGENT_PROGRESS.md](../../AGENT_PROGRESS.md#phase-2b-review-handoff).
+
 | Topic | Local coverage | Still required for the pilot |
 | --- | --- | --- |
 | PV | Advertised API metadata; single and named arrays, fixed/tracking tilt, reserve and export overrides, duplicate-name rejection; Julia roof sizing, class-dependent USD/kW costs, and mismatched cost-curve lengths. | Reconcile the public input map with the export and rendered rows. |

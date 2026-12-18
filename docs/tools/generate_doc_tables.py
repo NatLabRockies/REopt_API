@@ -204,7 +204,7 @@ def render_topic(name, resolved, outputs, cases):
     ])
 
 
-def generate(api_root, julia_root, out):
+def generate(api_root, julia_root, out, *, runtime="native"):
     if not out.is_dir() or any(out.iterdir()):
         raise ValueError("Renderer requires an existing empty staging output directory")
     documents = {}
@@ -238,9 +238,14 @@ def generate(api_root, julia_root, out):
         for name, slug in TOPICS.items()
     }
 
+    scope_note = (
+        "Draft for technical review. Scoped field selection only; not a full API reference or a Compose gate result."
+        if runtime == "native" else
+        "Draft for technical review. Scoped field selection only; generated using the isolated Compose pilot."
+    )
     sections = [
         "# Four-technology pilot comparison", "",
-        "Draft for technical review. Scoped field selection only; not a full API reference or a Compose gate result.",
+        scope_note,
         "", f"REopt version: `{resolved['reopt_jl']['version']}`; tree: `{resolved['reopt_jl']['tree_hash']}`.",
         "", f"Matched {len(api_observed)} API and {len(julia_observed)} Julia observations to independent fixtures.",
         "Numeric observations are compared exactly for these discrete defaults and selected outcomes.", "",
@@ -271,7 +276,8 @@ def generate(api_root, julia_root, out):
         "## Open review items", "",
         "- Reconcile the Generator export flag omitted from v3 help with the field accepted by the validator.",
         "- Check API-to-Julia mappings independently; no Web Tool defaults or equivalent post-forwarding behavior are inferred.",
-        "- Complete the Compose run and technical review before Phase 2C.", "",
+        ("- Complete the Compose run and technical review before Phase 2C." if runtime == "native"
+         else "- Compare with the native pilot and record technical review before Phase 2C."), "",
     ])
 
     (out / "schemas").mkdir()
