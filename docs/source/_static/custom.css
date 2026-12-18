@@ -1,0 +1,5 @@
+table.docutils td,
+table.docutils th {
+  white-space: normal;
+  word-break: break-word;
+}
