@@ -1,0 +1,204 @@
+{
+  "Settings": {
+    "file": "settings.jl",
+    "cases": [
+      {"id":"settings-omitted","inputs":{},"expected":{"time_steps_per_hour":1,"add_soc_incentive":true,"off_grid_flag":false,"include_climate_in_objective":false,"include_health_in_objective":false,"solver_name":"HiGHS"}},
+      {"id":"settings-explicit","inputs":{"time_steps_per_hour":2,"add_soc_incentive":false,"off_grid_flag":true,"include_climate_in_objective":true,"include_health_in_objective":true,"solver_name":"SCIP"},
+       "expected":{"time_steps_per_hour":2,"add_soc_incentive":false,"off_grid_flag":true,"include_climate_in_objective":true,"include_health_in_objective":true,"solver_name":"SCIP"}}
+    ]
+  },
+  "Site": {
+    "file": "site.jl",
+    "cases": [
+      {"id":"site-omitted","inputs":{"latitude":34.58,"longitude":-118.12},
+       "expected":{"land_acres":null,"roof_squarefeet":null,"min_resil_time_steps":0,"sector":"commercial/industrial",
+        "CO2_emissions_reduction_min_fraction":null,"CO2_emissions_reduction_max_fraction":null,"renewable_electricity_min_fraction":null,
+        "renewable_electricity_max_fraction":null,"include_grid_renewable_fraction_in_RE_constraints":false,
+        "include_exported_elec_emissions_in_total":true,"include_exported_renewable_electricity_in_total":true,
+        "outdoor_air_temperature_degF":null}},
+      {"id":"site-explicit","inputs":{"latitude":39.74,"longitude":-104.99,"land_acres":4,"roof_squarefeet":1000,
+        "min_resil_time_steps":12,"sector":"federal","federal_sector_state":"Colorado","federal_procurement_type":"fedowned_dirpurch",
+        "outdoor_air_temperature_degF":{"repeat":[40.0,45.0],"count":4380},
+        "CO2_emissions_reduction_min_fraction":0.1,"CO2_emissions_reduction_max_fraction":0.6,"renewable_electricity_min_fraction":0.2,
+        "renewable_electricity_max_fraction":0.8,"include_grid_renewable_fraction_in_RE_constraints":true,
+        "include_exported_elec_emissions_in_total":false,"include_exported_renewable_electricity_in_total":false},
+       "transformed":{"latitude":["latitude"],"longitude":["longitude"],"federal_sector_state":["federal_sector_state"],
+        "federal_procurement_type":["federal_procurement_type"]},
+       "expected":{"land_acres":4,"roof_squarefeet":1000,"min_resil_time_steps":12,"sector":"federal",
+        "latitude":39.74,"longitude":-104.99,"federal_sector_state":"CO","federal_procurement_type":"fedowned_dirpurch",
+        "outdoor_air_temperature_degF":{"repeat":[40,45],"count":4380},
+        "CO2_emissions_reduction_min_fraction":0.1,"CO2_emissions_reduction_max_fraction":0.6,"renewable_electricity_min_fraction":0.2,
+        "renewable_electricity_max_fraction":0.8,"include_grid_renewable_fraction_in_RE_constraints":true,
+        "include_exported_elec_emissions_in_total":false,"include_exported_renewable_electricity_in_total":false}}
+    ]
+  },
+  "Generator": {
+    "file": "generator.jl",
+    "conditional": {
+      "installed_cost_per_kw": {
+        "domains": {"Generator.off_grid_flag":[false,true],"Generator.only_runs_during_grid_outage":[false,true]},
+        "cases": [
+          {"when":{"Generator.off_grid_flag":true},"probe":"generator-off-grid"},
+          {"when":{"Generator.off_grid_flag":false,"Generator.only_runs_during_grid_outage":true},"probe":"generator-omitted"},
+          {"when":{"Generator.off_grid_flag":false,"Generator.only_runs_during_grid_outage":false},"probe":"generator-grid-continuous"}
+        ]
+      },
+      "om_cost_per_kw": {
+        "domains":{"Generator.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Generator.off_grid_flag":false},"probe":"generator-omitted"},{"when":{"Generator.off_grid_flag":true},"probe":"generator-off-grid"}]
+      },
+      "min_turn_down_fraction": {
+        "domains":{"Generator.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Generator.off_grid_flag":false},"probe":"generator-omitted"},{"when":{"Generator.off_grid_flag":true},"probe":"generator-off-grid"}]
+      }
+    },
+    "calculated": {
+      "electric_efficiency_half_load": ["Generator.electric_efficiency_full_load"],
+      "replacement_year": ["Generator.analysis_years", "Generator.off_grid_flag"],
+      "replace_cost_per_kw": ["Generator.installed_cost_per_kw", "Generator.off_grid_flag"]
+    },
+    "cases": [
+      {"id":"generator-omitted","inputs":{},"expected":{
+        "existing_kw":0,"min_kw":0,"max_kw":1000000,"only_runs_during_grid_outage":true,"fuel_cost_per_gallon":3.75,
+        "electric_efficiency_full_load":0.322,"electric_efficiency_half_load":0.322,"om_cost_per_kwh":0,
+        "can_curtail":false,"can_net_meter":false,"installed_cost_per_kw":650,"om_cost_per_kw":20,
+        "min_turn_down_fraction":0,"replacement_year":25,"replace_cost_per_kw":0,"production_incentive_max_kw":1000000000,
+        "can_export_beyond_nem_limit":false,"can_wholesale":false,"sells_energy_back_to_grid":false,
+        "emissions_factor_lb_CO2_per_gal":22.58,"emissions_factor_lb_NOx_per_gal":0.0775544,
+        "emissions_factor_lb_PM25_per_gal":0,"emissions_factor_lb_SO2_per_gal":0.040020476,
+        "fuel_avail_gal":1000000000,"fuel_higher_heating_value_kwh_per_gal":40.7,"fuel_renewable_energy_fraction":0,
+        "macrs_bonus_fraction":0,"macrs_itc_reduction":0,"macrs_option_years":0,
+        "federal_itc_fraction":0,"federal_rebate_per_kw":0,"production_incentive_max_benefit":1000000000,
+        "production_incentive_per_kwh":0,"production_incentive_years":0,"state_ibi_fraction":0,"state_ibi_max":10000000000,
+        "state_rebate_max":10000000000,"state_rebate_per_kw":0,"utility_ibi_fraction":0,"utility_ibi_max":10000000000,
+        "utility_rebate_max":10000000000,"utility_rebate_per_kw":0}},
+      {"id":"generator-grid-continuous","inputs":{"only_runs_during_grid_outage":false,"analysis_years":30,"electric_efficiency_full_load":0.38},
+       "expected":{"installed_cost_per_kw":800,"electric_efficiency_half_load":0.38,"replacement_year":30}},
+      {"id":"generator-off-grid","inputs":{"off_grid_flag":true},"expected":{
+        "installed_cost_per_kw":880,"om_cost_per_kw":10,"min_turn_down_fraction":0.15,"replacement_year":10,"replace_cost_per_kw":880}},
+      {"id":"generator-off-grid-supplied-cost","inputs":{"off_grid_flag":true,"installed_cost_per_kw":900,"electric_efficiency_half_load":0},
+       "expected":{"installed_cost_per_kw":900,"replace_cost_per_kw":900,"electric_efficiency_half_load":0}},
+      {"id":"generator-export-and-fuel-overrides","inputs":{"only_runs_during_grid_outage":false,"sells_energy_back_to_grid":true,
+        "can_wholesale":true,"can_export_beyond_nem_limit":true,"fuel_avail_gal":2500,"fuel_higher_heating_value_kwh_per_gal":38,
+        "emissions_factor_lb_PM25_per_gal":0.001,"production_incentive_max_benefit":5000},
+       "expected":{"sells_energy_back_to_grid":true,"can_wholesale":true,"can_export_beyond_nem_limit":true,"can_net_meter":false,
+        "fuel_avail_gal":2500,"fuel_higher_heating_value_kwh_per_gal":38,"emissions_factor_lb_PM25_per_gal":0.001,
+        "production_incentive_max_benefit":5000}}
+    ]
+  },
+  "Wind": {
+    "file": "wind.jl",
+    "calculated": {
+      "size_class":["Wind.average_elec_load"],
+      "installed_cost_per_kw":["Wind.size_class","Wind.average_elec_load"],
+      "federal_itc_fraction":["Site.sector","Site.federal_procurement_type"],
+      "macrs_option_years":["Site.sector","Site.federal_procurement_type"],
+      "macrs_bonus_fraction":["Site.sector","Site.federal_procurement_type"]
+    },
+    "conditional": {
+      "operating_reserve_required_fraction": {
+        "domains":{"Wind.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Wind.off_grid_flag":false},"probe":"wind-omitted"},{"when":{"Wind.off_grid_flag":true},"probe":"wind-off-grid"}]
+      },
+      "can_net_meter": {
+        "domains":{"Wind.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Wind.off_grid_flag":false},"probe":"wind-omitted"},{"when":{"Wind.off_grid_flag":true},"probe":"wind-off-grid"}]
+      },
+      "can_wholesale": {
+        "domains":{"Wind.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Wind.off_grid_flag":false},"probe":"wind-omitted"},{"when":{"Wind.off_grid_flag":true},"probe":"wind-off-grid"}]
+      },
+      "can_export_beyond_nem_limit": {
+        "domains":{"Wind.off_grid_flag":[false,true]},
+        "cases":[{"when":{"Wind.off_grid_flag":false},"probe":"wind-omitted"},{"when":{"Wind.off_grid_flag":true},"probe":"wind-off-grid"}]
+      }
+    },
+    "cases": [
+      {"id":"wind-omitted","inputs":{},"expected":{"size_class":"residential","installed_cost_per_kw":8960,
+        "min_kw":0,"max_kw":1000000000,"om_cost_per_kw":43,"acres_per_kw":0.03,"can_curtail":true,
+        "outage_production_fraction":1,"operating_reserve_required_fraction":0,
+        "can_net_meter":true,"can_wholesale":true,"can_export_beyond_nem_limit":true,"federal_itc_fraction":0.3,
+        "federal_rebate_per_kw":0,"macrs_bonus_fraction":1,"macrs_itc_reduction":0.5,"macrs_option_years":5,
+        "pressure_atmospheres":[],"production_factor_series":null,"production_incentive_max_benefit":1000000000,
+        "production_incentive_max_kw":1000000000,"production_incentive_per_kwh":0,"production_incentive_years":1,
+        "state_ibi_fraction":0,"state_ibi_max":10000000000,"state_rebate_max":10000000000,"state_rebate_per_kw":0,
+        "temperature_celsius":[],"utility_ibi_fraction":0,"utility_ibi_max":10000000000,"utility_rebate_max":10000000000,
+        "utility_rebate_per_kw":0,"wind_direction_degrees":[],"wind_meters_per_sec":[]}},
+      {"id":"wind-commercial-inferred","inputs":{"average_elec_load":75},"expected":{"size_class":"commercial","installed_cost_per_kw":6728}},
+      {"id":"wind-explicit-zero","inputs":{"size_class":"commercial","installed_cost_per_kw":0},"expected":{"size_class":"commercial","installed_cost_per_kw":0}},
+      {"id":"wind-off-grid","inputs":{"off_grid_flag":true},"expected":{"operating_reserve_required_fraction":0.5,
+        "can_net_meter":false,"can_wholesale":false,"can_export_beyond_nem_limit":false}},
+      {"id":"wind-off-grid-export-override","inputs":{"off_grid_flag":true,"can_net_meter":true,"can_wholesale":true,
+        "can_export_beyond_nem_limit":true},
+       "expected":{"can_net_meter":false,"can_wholesale":false,"can_export_beyond_nem_limit":false}},
+      {"id":"wind-federal-resource-series","inputs":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch",
+        "wind_meters_per_sec":{"repeat":[4.0,6.0],"count":4380},"wind_direction_degrees":{"repeat":[90.0],"count":8760},
+        "temperature_celsius":{"repeat":[20.0],"count":8760},"pressure_atmospheres":{"repeat":[1.0],"count":8760},
+        "production_factor_series":{"repeat":[0.25,0.5],"count":4380}},
+       "expected":{"federal_itc_fraction":0,"macrs_option_years":0,"macrs_bonus_fraction":0,
+        "wind_meters_per_sec":{"repeat":[4,6],"count":4380},"wind_direction_degrees":{"repeat":[90],"count":8760},
+        "temperature_celsius":{"repeat":[20],"count":8760},"pressure_atmospheres":{"repeat":[1],"count":8760},
+        "production_factor_series":{"repeat":[0.25,0.5],"count":4380}}}
+    ]
+  },
+  "ExistingBoiler": {
+    "file": "existing_boiler.jl",
+    "calculated": {
+      "fuel_renewable_energy_fraction":["ExistingBoiler.fuel_type"],
+      "emissions_factor_lb_CO2_per_mmbtu":["ExistingBoiler.fuel_type"],
+      "emissions_factor_lb_NOx_per_mmbtu":["ExistingBoiler.fuel_type"],
+      "emissions_factor_lb_PM25_per_mmbtu":["ExistingBoiler.fuel_type"],
+      "emissions_factor_lb_SO2_per_mmbtu":["ExistingBoiler.fuel_type"]
+    },
+    "conditional": {
+      "efficiency": {
+        "domains":{"ExistingBoiler.production_type":["hot_water","steam"]},
+        "cases":[{"when":{"ExistingBoiler.production_type":"hot_water"},"probe":"existing-boiler-omitted"},
+                 {"when":{"ExistingBoiler.production_type":"steam"},"probe":"existing-boiler-steam"}]
+      }
+    },
+    "cases": [
+      {"id":"existing-boiler-omitted","inputs":{"fuel_cost_per_mmbtu":7},
+       "expected":{"efficiency":0.8,"production_type":"hot_water","max_thermal_factor_on_peak_load":1.25,"installed_cost_dollars":0,
+        "fuel_type":"natural_gas","retire_in_optimal":false,"can_supply_steam_turbine":false,"can_serve_dhw":true,
+        "can_serve_space_heating":true,"can_serve_process_heat":true,"fuel_renewable_energy_fraction":0,
+        "emissions_factor_lb_CO2_per_mmbtu":117.03,"emissions_factor_lb_NOx_per_mmbtu":0.09139,
+        "emissions_factor_lb_PM25_per_mmbtu":0.007328833,"emissions_factor_lb_SO2_per_mmbtu":0.000578592}},
+      {"id":"existing-boiler-steam","inputs":{"fuel_cost_per_mmbtu":7,"production_type":"steam"},"expected":{"efficiency":0.75}},
+      {"id":"existing-boiler-explicit","inputs":{"fuel_cost_per_mmbtu":{"repeat":[7,8],"count":6},"production_type":"steam",
+        "efficiency":0.85,"fuel_type":"landfill_bio_gas","max_heat_demand_kw":80,
+        "installed_cost_per_mmbtu_per_hour":29307.107},
+       "transformed":{"fuel_cost_per_mmbtu":["fuel_cost_per_mmbtu"],"installed_cost_per_mmbtu_per_hour":["installed_cost_per_kw"]},
+       "expected":{"efficiency":0.85,"fuel_cost_per_mmbtu":{"repeat":[7,8],"count":6},"max_kw":100,
+        "installed_cost_per_kw":125,"fuel_renewable_energy_fraction":1,"emissions_factor_lb_CO2_per_mmbtu":115.38,
+        "emissions_factor_lb_NOx_per_mmbtu":0.14,"emissions_factor_lb_PM25_per_mmbtu":0.02484,
+        "emissions_factor_lb_SO2_per_mmbtu":0.045}}
+    ]
+  },
+  "ExistingChiller": {
+    "file": "existing_chiller.jl",
+    "cases": [
+      {"id":"existing-chiller-omitted","inputs":{"loads_kw_thermal":[10,20]},
+       "expected":{"cop":null,"max_thermal_factor_on_peak_load":1.25,"installed_cost_dollars":0,"retire_in_optimal":false}},
+      {"id":"existing-chiller-explicit","inputs":{"loads_kw_thermal":[10,20],"cop":3.5,"installed_cost_per_ton":351.685},
+       "transformed":{"installed_cost_per_ton":["installed_cost_per_kw"]},
+       "expected":{"cop":3.5,"max_kw":25,"installed_cost_per_kw":125}}
+    ]
+  },
+  "Boiler": {
+    "file": "boiler.jl",
+    "cases": [
+      {"id":"boiler-omitted","inputs":{"fuel_cost_per_mmbtu":8},
+       "expected":{"efficiency":0.8,"fuel_type":"natural_gas","macrs_option_years":0,
+        "macrs_bonus_fraction":0,"can_supply_steam_turbine":true,"can_serve_dhw":true,"can_serve_space_heating":true,"can_serve_process_heat":true}},
+      {"id":"boiler-explicit","inputs":{"fuel_cost_per_mmbtu":[8,9],"efficiency":0.85,"min_mmbtu_per_hour":0.5,
+        "max_mmbtu_per_hour":2,"installed_cost_per_mmbtu_per_hour":293071.07,"om_cost_per_mmbtu_per_hour":293.07107,
+        "om_cost_per_mmbtu":586.14214},
+       "transformed":{"fuel_cost_per_mmbtu":["fuel_cost_per_mmbtu"],"min_mmbtu_per_hour":["min_kw"],"max_mmbtu_per_hour":["max_kw"],
+        "installed_cost_per_mmbtu_per_hour":["installed_cost_per_kw"],"om_cost_per_mmbtu_per_hour":["om_cost_per_kw"],
+        "om_cost_per_mmbtu":["om_cost_per_kwh"]},
+       "expected":{"efficiency":0.85,"fuel_cost_per_mmbtu":[8,9],"min_kw":146.535535,"max_kw":586.14214,
+        "installed_cost_per_kw":1000,"om_cost_per_kw":1,"om_cost_per_kwh":2}}
+    ]
+  }
+}

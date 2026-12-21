@@ -1,0 +1,91 @@
+[
+  {
+    "id": "heat-tech-omitted",
+    "inputs": {"GHP": {"building_sqft": 10000}, "CST": {}, "AbsorptionChiller": {}},
+    "expected": {
+      "GHP.aux_cooler_installed_cost_per_ton": 400, "GHP.aux_heater_installed_cost_per_mmbtu_per_hr": 26000,
+      "GHP.aux_unit_capacity_sizing_factor_on_peak_load": 1.2, "GHP.avoided_capex_by_ghp_present_value": 0,
+      "GHP.building_sqft": 10000, "GHP.can_serve_dhw": false, "GHP.can_serve_process_heat": false,
+      "GHP.can_serve_space_heating": true, "GHP.federal_rebate_per_ton": 0, "GHP.ghx_useful_life_years": 50,
+      "GHP.heatpump_capacity_sizing_factor_on_peak_load": 1.1, "GHP.installed_cost_building_hydronic_loop_per_sqft": 1.7,
+      "GHP.installed_cost_ghx_per_ft": 14, "GHP.installed_cost_heatpump_per_ton": 1075,
+      "GHP.installed_cost_wwhp_cooling_pump_per_ton": 700, "GHP.installed_cost_wwhp_heating_pump_per_ton": 700,
+      "GHP.load_served_by_ghp": "nonpeak", "GHP.macrs_itc_reduction": 0.5, "GHP.om_cost_per_sqft_year": -0.51,
+      "GHP.require_ghp_purchase": false, "GHP.state_ibi_fraction": 0, "GHP.state_ibi_max": 10000000000,
+      "GHP.state_rebate_max": 10000000000, "GHP.state_rebate_per_ton": 0, "GHP.utility_ibi_fraction": 0,
+      "GHP.utility_ibi_max": 10000000000, "GHP.utility_rebate_max": 10000000000, "GHP.utility_rebate_per_ton": 0,
+      "CST.acres_per_kw": 0.000939, "CST.can_serve_dhw": false, "CST.can_serve_process_heat": true,
+      "CST.can_serve_space_heating": false, "CST.can_supply_steam_turbine": false, "CST.can_waste_heat": true,
+      "CST.charge_storage_only": false, "CST.inlet_temp_degF": 400, "CST.installed_cost_per_kw": 2200,
+      "CST.macrs_bonus_fraction": 0, "CST.macrs_option_years": 0, "CST.max_kw": 1000000000, "CST.min_kw": 0,
+      "CST.om_cost_per_kw": 33, "CST.om_cost_per_kwh": 0, "CST.outlet_temp_degF": 70, "CST.tech_type": "ptc",
+      "AbsorptionChiller.cop_electric": 14.1, "AbsorptionChiller.macrs_bonus_fraction": 0,
+      "AbsorptionChiller.macrs_option_years": 0, "AbsorptionChiller.max_ton": 100000000, "AbsorptionChiller.min_ton": 0
+    },
+    "absent": [
+      "GHP.aux_heater_type", "GHP.cooling_efficiency_thermal_factor", "GHP.federal_itc_fraction", "GHP.ghx_only_capital_cost",
+      "GHP.macrs_bonus_fraction", "GHP.macrs_option_years", "GHP.max_number_of_boreholes", "GHP.max_ton",
+      "GHP.space_heating_efficiency_thermal_factor", "CST.elec_consumption_factor_series",
+      "CST.emissions_factor_lb_CO2_per_mmbtu", "CST.emissions_factor_lb_NOx_per_mmbtu",
+      "CST.emissions_factor_lb_PM25_per_mmbtu", "CST.emissions_factor_lb_SO2_per_mmbtu", "CST.production_factor",
+      "AbsorptionChiller.cop_thermal", "AbsorptionChiller.heating_load_input", "AbsorptionChiller.installed_cost_per_ton",
+      "AbsorptionChiller.om_cost_per_ton", "AbsorptionChiller.thermal_consumption_hot_water_or_steam"
+    ]
+  },
+  {
+    "id": "heat-tech-explicit",
+    "expect_worker_echo": true,
+    "inputs": {
+      "GHP": {
+        "aux_cooler_installed_cost_per_ton": 450, "aux_heater_installed_cost_per_mmbtu_per_hr": 28000,
+        "aux_unit_capacity_sizing_factor_on_peak_load": 1.3, "avoided_capex_by_ghp_present_value": 1000,
+        "building_sqft": 12000, "can_serve_dhw": true, "can_serve_process_heat": true, "can_serve_space_heating": false,
+        "federal_rebate_per_ton": 30, "ghx_useful_life_years": 60, "heatpump_capacity_sizing_factor_on_peak_load": 1.25,
+        "installed_cost_building_hydronic_loop_per_sqft": 2, "installed_cost_ghx_per_ft": 16,
+        "installed_cost_heatpump_per_ton": 1100, "installed_cost_wwhp_cooling_pump_per_ton": 750,
+        "installed_cost_wwhp_heating_pump_per_ton": 800, "load_served_by_ghp": "peak", "macrs_itc_reduction": 0.4,
+        "om_cost_per_sqft_year": 0.2, "require_ghp_purchase": true, "state_ibi_fraction": 0.1, "state_ibi_max": 4000,
+        "state_rebate_max": 5000, "state_rebate_per_ton": 50, "utility_ibi_fraction": 0.1, "utility_ibi_max": 4000,
+        "utility_rebate_max": 5000, "utility_rebate_per_ton": 50, "aux_heater_type": "electric",
+        "cooling_efficiency_thermal_factor": 0.85, "federal_itc_fraction": 0.2, "ghx_only_capital_cost": 12000,
+        "macrs_bonus_fraction": 0.2, "macrs_option_years": 5, "max_number_of_boreholes": 20, "max_ton": 30,
+        "space_heating_efficiency_thermal_factor": 0.9
+      },
+      "CST": {
+        "acres_per_kw": 0.001, "can_serve_dhw": true, "can_serve_process_heat": false, "can_serve_space_heating": true,
+        "can_supply_steam_turbine": true, "can_waste_heat": false, "charge_storage_only": true, "inlet_temp_degF": 420,
+        "installed_cost_per_kw": 2400, "macrs_bonus_fraction": 0.2, "macrs_option_years": 5, "max_kw": 500,
+        "min_kw": 10, "om_cost_per_kw": 35, "om_cost_per_kwh": 0.01, "outlet_temp_degF": 100, "tech_type": "ptc",
+        "elec_consumption_factor_series": {"repeat": [0.01, 0.02], "count": 4380},
+        "production_factor": {"repeat": [0.1, 0.2], "count": 4380},
+        "emissions_factor_lb_CO2_per_mmbtu": 10, "emissions_factor_lb_NOx_per_mmbtu": 0.1,
+        "emissions_factor_lb_PM25_per_mmbtu": 0, "emissions_factor_lb_SO2_per_mmbtu": 0.01
+      },
+      "AbsorptionChiller": {
+        "cop_electric": 12, "macrs_bonus_fraction": 0.2, "macrs_option_years": 5, "max_ton": 100, "min_ton": 5,
+        "cop_thermal": 0.75, "heating_load_input": "SpaceHeating", "installed_cost_per_ton": 1200, "om_cost_per_ton": 22,
+        "thermal_consumption_hot_water_or_steam": "steam"
+      }
+    }
+  },
+  {
+    "id": "ghp-lifetime-omitted-longer-analysis",
+    "inputs": {"Financial": {"analysis_years": 60}, "GHP": {"building_sqft": 10000}},
+    "expected": {"GHP.ghx_useful_life_years": 60}
+  },
+  {
+    "id": "ghp-lifetime-explicit-shorter-analysis",
+    "inputs": {"Financial": {"analysis_years": 40}, "GHP": {"building_sqft": 10000, "ghx_useful_life_years": 30}},
+    "expected": {"GHP.ghx_useful_life_years": 40}
+  },
+  {
+    "id": "ghp-building-area-missing",
+    "inputs": {"GHP": {}},
+    "stage": "clean_fields", "error": ["GHP", "building_sqft"]
+  },
+  {
+    "id": "ghp-building-area-zero",
+    "inputs": {"GHP": {"building_sqft": 0}},
+    "stage": "clean", "error": ["GHP", "required inputs", "Must provide building_sqft"]
+  }
+]

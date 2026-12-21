@@ -131,6 +131,8 @@ def validate_snapshot(filename: str, document: object) -> None:
                     require_layer(rule["source"], "api", f"{field_id}.effective_api.rules")
 
         if "constraints" in data:
+            if "declaration_source" in data["constraints"]:
+                require_layer(data["constraints"]["declaration_source"], layer, f"{group}.constraints.declaration_source")
             for alternative in data["constraints"]["possible_sets"]:
                 missing = sorted(f"{group}.{name}" for name in alternative if f"{group}.{name}" not in ids)
                 if missing:

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "storage-financial-omitted",
+    "inputs": {"ElectricStorage": {}, "Financial": {}},
+    "expected": {
+      "ElectricStorage.battery_replacement_year": 10, "ElectricStorage.can_export_beyond_nem_limit": false,
+      "ElectricStorage.can_net_meter": false, "ElectricStorage.can_wholesale": false,
+      "ElectricStorage.cost_constant_replacement_year": 10, "ElectricStorage.internal_efficiency_fraction": 0.975,
+      "ElectricStorage.inverter_efficiency_fraction": 0.96, "ElectricStorage.inverter_replacement_year": 10,
+      "ElectricStorage.macrs_itc_reduction": 0.5, "ElectricStorage.max_duration_hours": 100000,
+      "ElectricStorage.max_kw": 1000000000, "ElectricStorage.max_kwh": 1000000, "ElectricStorage.min_duration_hours": 0,
+      "ElectricStorage.min_kw": 0, "ElectricStorage.min_kwh": 0, "ElectricStorage.om_cost_fraction_of_installed_cost": 0.04,
+      "ElectricStorage.optimize_soc_init_fraction": false, "ElectricStorage.rectifier_efficiency_fraction": 0.96,
+      "ElectricStorage.replace_cost_constant": 0, "ElectricStorage.replace_cost_per_kw": 0,
+      "ElectricStorage.replace_cost_per_kwh": 0, "ElectricStorage.soc_min_applies_during_outages": false,
+      "ElectricStorage.total_rebate_per_kw": 0, "ElectricStorage.total_rebate_per_kwh": 0,
+      "Financial.CO2_cost_escalation_rate_fraction": 0.042173, "Financial.CO2_cost_per_tonne": 51
+    },
+    "absent": [
+      "ElectricStorage.fixed_soc_series_fraction", "ElectricStorage.fixed_soc_series_fraction_tolerance",
+      "ElectricStorage.macrs_bonus_fraction", "ElectricStorage.macrs_option_years", "ElectricStorage.size_class",
+      "ElectricStorage.total_itc_fraction", "Financial.NOx_cost_escalation_rate_fraction", "Financial.NOx_grid_cost_per_tonne",
+      "Financial.NOx_onsite_fuelburn_cost_per_tonne", "Financial.PM25_cost_escalation_rate_fraction",
+      "Financial.PM25_grid_cost_per_tonne", "Financial.PM25_onsite_fuelburn_cost_per_tonne",
+      "Financial.SO2_cost_escalation_rate_fraction", "Financial.SO2_grid_cost_per_tonne", "Financial.SO2_onsite_fuelburn_cost_per_tonne",
+      "Financial.boiler_fuel_cost_escalation_rate_fraction", "Financial.chp_fuel_cost_escalation_rate_fraction",
+      "Financial.elec_cost_escalation_rate_fraction", "Financial.existing_boiler_fuel_cost_escalation_rate_fraction",
+      "Financial.generator_fuel_cost_escalation_rate_fraction", "Financial.max_initial_capital_costs_before_incentives",
+      "Financial.min_initial_capital_costs_before_incentives", "Financial.offtaker_tax_rate_fraction",
+      "Financial.om_cost_escalation_rate_fraction"
+    ]
+  },
+  {
+    "id": "storage-financial-explicit",
+    "expect_worker_echo": true,
+    "inputs": {
+      "ElectricStorage": {
+        "battery_replacement_year": 11, "can_export_beyond_nem_limit": true, "can_net_meter": true, "can_wholesale": true,
+        "cost_constant_replacement_year": 12, "fixed_soc_series_fraction": [0.6], "fixed_soc_series_fraction_tolerance": 0.05,
+        "internal_efficiency_fraction": 0.97, "inverter_efficiency_fraction": 0.95, "inverter_replacement_year": 13,
+        "macrs_bonus_fraction": 0.2, "macrs_itc_reduction": 0.4, "macrs_option_years": 5, "max_duration_hours": 10,
+        "max_kw": 300, "max_kwh": 1200, "min_duration_hours": 1, "min_kw": 10, "min_kwh": 40,
+        "om_cost_fraction_of_installed_cost": 0.03, "optimize_soc_init_fraction": true, "rectifier_efficiency_fraction": 0.95,
+        "replace_cost_constant": 1000, "replace_cost_per_kw": 100, "replace_cost_per_kwh": 80, "size_class": 2,
+        "soc_min_applies_during_outages": true, "total_itc_fraction": 0.2, "total_rebate_per_kw": 5, "total_rebate_per_kwh": 3
+      },
+      "Financial": {
+        "CO2_cost_escalation_rate_fraction": 0.03, "CO2_cost_per_tonne": 60,
+        "NOx_cost_escalation_rate_fraction": 0.025, "NOx_grid_cost_per_tonne": 10, "NOx_onsite_fuelburn_cost_per_tonne": 20,
+        "PM25_cost_escalation_rate_fraction": 0.025, "PM25_grid_cost_per_tonne": 11, "PM25_onsite_fuelburn_cost_per_tonne": 21,
+        "SO2_cost_escalation_rate_fraction": 0.025, "SO2_grid_cost_per_tonne": 12, "SO2_onsite_fuelburn_cost_per_tonne": 22,
+        "boiler_fuel_cost_escalation_rate_fraction": 0.03, "chp_fuel_cost_escalation_rate_fraction": 0.03,
+        "elec_cost_escalation_rate_fraction": 0.03, "existing_boiler_fuel_cost_escalation_rate_fraction": 0.03,
+        "generator_fuel_cost_escalation_rate_fraction": 0.03, "max_initial_capital_costs_before_incentives": 1000000,
+        "min_initial_capital_costs_before_incentives": 10000, "offtaker_tax_rate_fraction": 0.23,
+        "om_cost_escalation_rate_fraction": 0.03
+      }
+    }
+  },
+  {
+    "id": "storage-fixed-soc-resampled",
+    "inputs": {"Settings": {"time_steps_per_hour": 2},
+               "ElectricStorage": {"fixed_soc_series_fraction": {"repeat": [0.4, 0.6], "count": 4380}}},
+    "expected": {"ElectricStorage.fixed_soc_series_fraction": {"repeat": [0.4, 0.4, 0.6, 0.6], "count": 4380}}
+  },
+  {
+    "id": "storage-fixed-soc-invalid-length",
+    "inputs": {"ElectricStorage": {"fixed_soc_series_fraction": [0.4, 0.6]}},
+    "stage": "cross_clean", "error": ["ElectricStorage", "fixed_soc_series_fraction", "Invalid length"]
+  }
+]

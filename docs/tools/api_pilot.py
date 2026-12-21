@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 from pathlib import Path
 from uuid import uuid4
@@ -9,6 +10,7 @@ from django.http import HttpRequest
 import json
 
 if TYPE_CHECKING:
+    from django.db.models import Model
     from reoptjl.validators import InputValidator
 
 
@@ -35,9 +37,9 @@ def read_metadata(view) -> dict:
 
 
 def run_api_validation(raw_inputs: dict) -> tuple[InputValidator, str]:
-    from reoptjl.validators import InputValidator
+    from reoptjl.validators import InputValidator, validate_nested_ghpghx_inputs
 
-    validator = InputValidator(raw_inputs)
+    validator = InputValidator(raw_inputs, ghpghx_inputs_validation_errors=validate_nested_ghpghx_inputs(raw_inputs))
     for step in (validator.clean_fields, validator.clean, validator.cross_clean):
         step()
         if not validator.is_valid:
@@ -45,7 +47,7 @@ def run_api_validation(raw_inputs: dict) -> tuple[InputValidator, str]:
     return validator, "accepted"
 
 
-def create_probe_tables(expected_directory: Path) -> None:
+def create_probe_tables(expected_directory: Path, *, related_models: Iterable[type[Model]] = ()) -> None:
     from django.db import connection
     from reoptjl.models import APIMeta
 
@@ -61,6 +63,8 @@ def create_probe_tables(expected_directory: Path) -> None:
             raise RuntimeError("Refusing to initialize a database with existing public tables")
     with connection.schema_editor() as editor:
         editor.create_model(APIMeta)
+        for model in related_models:
+            editor.create_model(model)
 
 
 def scenario(*, off_grid=False, **technology) -> dict:
@@ -72,11 +76,11 @@ def scenario(*, off_grid=False, **technology) -> dict:
         **technology,
     }
     if not off_grid:
-        payload["ElectricTariff"] = {"blended_annual_energy_rate": 0.12, "blended_annual_demand_rate": 1.0}
+        payload.setdefault("ElectricTariff", {"blended_annual_energy_rate": 0.12, "blended_annual_demand_rate": 1.0})
     return payload
 
 
-def observe_api_case(payload: dict) -> tuple[str, dict]:
+def observe_api_case(payload: dict, *, persist: bool = False) -> tuple[str, dict]:
     from django.db import transaction
     from reoptjl.models import APIMeta
 
@@ -86,7 +90,15 @@ def observe_api_case(payload: dict) -> tuple[str, dict]:
             validator, stage = run_api_validation(payload)
             if not APIMeta.objects.filter(run_uuid=run_uuid).exists():
                 raise RuntimeError("The validator did not persist the disposable probe's metadata")
-            result = validator.validated_input_dict if stage == "accepted" else validator.validation_errors
+            if stage != "accepted":
+                result = validator.validation_errors
+            elif persist:
+                from reoptjl.models import get_input_dict_from_run_uuid
+
+                validator.save()
+                result = get_input_dict_from_run_uuid(run_uuid)
+            else:
+                result = validator.validated_input_dict
         finally:
             transaction.set_rollback(True)
     if APIMeta.objects.filter(run_uuid=run_uuid).exists():

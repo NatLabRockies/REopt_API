@@ -4,7 +4,21 @@
   "$ref": "common#/$defs/envelope",
   "required": ["reopt_jl"],
   "properties": {
+    "scope": {"enum": ["pilot", "partial", "full"]},
     "reopt_jl": {"$ref": "common#/$defs/package"},
+    "input_coverage": {
+      "type": "object",
+      "required": ["transformed_fields", "api_wrapper_fields", "api_only_groups"],
+      "properties": {
+        "transformed_fields": {"$ref": "common#/$defs/field_ids"},
+        "api_wrapper_fields": {"$ref": "common#/$defs/field_ids"},
+        "api_only_groups": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "common#/$defs/name"}
+        }
+      },
+      "additionalProperties": false
+    },
     "groups": {
       "additionalProperties": {
         "type": "object",
@@ -26,5 +40,8 @@
       }
     }
   },
+  "if": {"properties": {"scope": {"const": "full"}}, "required": ["scope"]},
+  "then": {"required": ["input_coverage"]},
+  "else": {"not": {"required": ["input_coverage"]}},
   "unevaluatedProperties": false
 }

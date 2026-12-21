@@ -1,8 +1,8 @@
 include(joinpath(@__DIR__, "verify_julia_pin.jl"))
 
 const DOCS_DIR = normpath(joinpath(@__DIR__, ".."))
-length(ARGS) == 4 && ARGS[1:3] == ["--scope", "pilot", "--out"] ||
-    error("Usage: export_reopt_jl_schema.jl --scope pilot --out EMPTY_DIRECTORY")
+length(ARGS) == 4 && ARGS[1] == "--scope" && ARGS[2] in ("pilot", "partial", "full") && ARGS[3] == "--out" ||
+    error("Usage: export_reopt_jl_schema.jl --scope pilot|partial|full --out EMPTY_DIRECTORY")
 output = ARGS[4]
 isdir(output) && isempty(readdir(output)) || error("--out must be an existing empty staging directory")
 pin = verify_julia_pin(joinpath(DOCS_DIR, "..", "julia_src"))
@@ -42,6 +42,17 @@ end
 function calculated(file, symbol, dependencies)
     source = origin(file, symbol)
     return Dict("kind" => "calculated", "source" => source, "implementation" => source, "dependencies" => dependencies)
+end
+
+if ARGS[2] in ("partial", "full")
+    include(joinpath(@__DIR__, "export_julia_constructor_defaults.jl"))
+    for (name, payload) in constructor_snapshot(ARGS[2])
+        open(joinpath(output, name), "w") do io
+            JSON.print(io, payload, 2)
+            println(io)
+        end
+    end
+    exit()
 end
 
 function pilot_field(group, input_struct, name, shape, description, unit, default)

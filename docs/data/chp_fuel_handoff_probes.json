@@ -1,0 +1,116 @@
+{
+  "standard_fuels": {
+    "natural_gas": [0, 117.03, 0.09139, 0.007328833, 0.000578592],
+    "landfill_bio_gas": [1, 115.38, 0.14, 0.02484, 0.045],
+    "propane": [0, 139.16, 0.15309, 0.009906836, 0],
+    "diesel_oil": [0, 163.61, 0.56, 0, 0.28897737]
+  },
+  "cases": [
+    {
+      "id": "chp-remaining-omitted",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7}},
+      "expected": {"CHP.name": "CHP"},
+      "absent": [
+        "CHP.fuel_cost_escalation_rate_fraction", "CHP.fuel2_cost_escalation_rate_fraction",
+        "CHP.fuel2_renewable_energy_fraction", "CHP.fuel2_emissions_factor_lb_CO2_per_mmbtu",
+        "CHP.fuel2_emissions_factor_lb_NOx_per_mmbtu", "CHP.fuel2_emissions_factor_lb_PM25_per_mmbtu",
+        "CHP.fuel2_emissions_factor_lb_SO2_per_mmbtu", "CHP.fuel2_switch_start_year",
+        "CHP.fuel_max_period", "CHP.fuel_max_mmbtu_per_period", "CHP.production_factor_series", "CHP.unavailability_periods"
+      ]
+    },
+    {
+      "id": "chp-custom-fuels-explicit",
+      "inputs": {"CHP": {
+        "fuel_cost_per_mmbtu": 7, "fuel_type": "custom", "fuel_cost_escalation_rate_fraction": 0.02,
+        "emissions_factor_lb_CO2_per_mmbtu": 50, "emissions_factor_lb_NOx_per_mmbtu": 0.1,
+        "emissions_factor_lb_PM25_per_mmbtu": 0, "emissions_factor_lb_SO2_per_mmbtu": 0.02,
+        "fuel2_cost_per_mmbtu": 9, "fuel2_type": "custom", "fuel2_cost_escalation_rate_fraction": 0,
+        "fuel2_emissions_factor_lb_CO2_per_mmbtu": 60, "fuel2_emissions_factor_lb_NOx_per_mmbtu": 0,
+        "fuel2_emissions_factor_lb_PM25_per_mmbtu": 0.01, "fuel2_emissions_factor_lb_SO2_per_mmbtu": 0.03,
+        "fuel2_switch_start_year": 5
+      }},
+      "expected": {
+        "CHP.fuel_cost_escalation_rate_fraction": 0.02, "CHP.fuel2_cost_escalation_rate_fraction": 0,
+        "CHP.emissions_factor_lb_CO2_per_mmbtu": 50, "CHP.emissions_factor_lb_NOx_per_mmbtu": 0.1,
+        "CHP.emissions_factor_lb_PM25_per_mmbtu": 0, "CHP.emissions_factor_lb_SO2_per_mmbtu": 0.02,
+        "CHP.fuel2_emissions_factor_lb_CO2_per_mmbtu": 60, "CHP.fuel2_emissions_factor_lb_NOx_per_mmbtu": 0,
+        "CHP.fuel2_emissions_factor_lb_PM25_per_mmbtu": 0.01, "CHP.fuel2_emissions_factor_lb_SO2_per_mmbtu": 0.03,
+        "CHP.fuel_renewable_energy_fraction": 0, "CHP.fuel2_renewable_energy_fraction": 0, "CHP.fuel2_switch_start_year": 5
+      }
+    },
+    {
+      "id": "chp-custom-primary-requires-factors",
+      "inputs": {"CHP": {"fuel_type": "custom", "fuel_cost_per_mmbtu": 7}},
+      "stage": "clean", "error": ["CHP", "fuel_type", "fuel_cost_escalation_rate_fraction, emissions_factor_lb_CO2_per_mmbtu, emissions_factor_lb_SO2_per_mmbtu, emissions_factor_lb_NOx_per_mmbtu, emissions_factor_lb_PM25_per_mmbtu"]
+    },
+    {
+      "id": "chp-custom-secondary-requires-factors",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_type": "custom", "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5}},
+      "stage": "clean", "error": ["CHP", "fuel2_type", "fuel2_cost_escalation_rate_fraction, fuel2_emissions_factor_lb_CO2_per_mmbtu, fuel2_emissions_factor_lb_SO2_per_mmbtu, fuel2_emissions_factor_lb_NOx_per_mmbtu, fuel2_emissions_factor_lb_PM25_per_mmbtu"]
+    },
+    {
+      "id": "chp-renewable-fractions-explicit",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel_type": "landfill_bio_gas", "fuel_renewable_energy_fraction": 0,
+                          "fuel2_cost_per_mmbtu": 9, "fuel2_type": "landfill_bio_gas", "fuel2_renewable_energy_fraction": 0.5,
+                          "fuel2_switch_start_year": 6}},
+      "expected": {"CHP.fuel_renewable_energy_fraction": 0, "CHP.fuel2_renewable_energy_fraction": 0.5}
+    },
+    {
+      "id": "chp-fuel-cap-pair",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel_max_period": "month", "fuel_max_mmbtu_per_period": 100}},
+      "expected": {"CHP.fuel_max_period": "month", "CHP.fuel_max_mmbtu_per_period": 100},
+      "absent": ["CHP.fuel2_type", "CHP.fuel2_switch_start_year"]
+    },
+    {
+      "id": "chp-dual-fuel-cap-pair",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel_max_period": "month", "fuel_max_mmbtu_per_period": 100}},
+      "expected": {"CHP.fuel_max_period": "month", "CHP.fuel_max_mmbtu_per_period": 100, "CHP.fuel2_type": "natural_gas"},
+      "absent": ["CHP.fuel2_switch_start_year"]
+    },
+    {
+      "id": "chp-fuel-cap-missing-period",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel_max_mmbtu_per_period": 100}},
+      "stage": "clean", "error": ["CHP", "fuel_max_period", "must be provided together"]
+    },
+    {
+      "id": "chp-fuel-cap-missing-amount",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel_max_period": "month"}},
+      "stage": "clean", "error": ["CHP", "fuel_max_period", "must be provided together"]
+    },
+    {
+      "id": "chp-fuel-switch-existing-capacity",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5, "existing_kw": 10}},
+      "stage": "clean", "error": ["CHP", "fuel2_switch_start_year", "cannot be combined with existing_kw > 0"]
+    },
+    {
+      "id": "chp-unnamed-array-member",
+      "inputs": {"CHP": [{"fuel_cost_per_mmbtu": 7}]},
+      "expected": {"CHP.name": "CHP0"}
+    },
+    {
+      "id": "chp-explicit-empty-single-name",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "name": ""}},
+      "expected": {},
+      "absent": ["CHP.name"]
+    },
+    {
+      "id": "chp-explicit-name-and-maintenance",
+      "expect_worker_echo": true,
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "name": "FacilityCHP", "unavailability_periods": [
+        {"month": 1, "start_week_of_month": 1, "start_day_of_week": 1, "start_hour": 1, "duration_hours": 3}
+      ]}}
+    },
+    {
+      "id": "chp-series-resampled",
+      "inputs": {"Settings": {"time_steps_per_hour": 2}, "CHP": {
+        "fuel_cost_per_mmbtu": 7, "production_factor_series": {"repeat": [0.2, 0.8], "count": 4380}
+      }},
+      "expected": {"CHP.production_factor_series": {"repeat": [0.2, 0.2, 0.8, 0.8], "count": 4380}}
+    },
+    {
+      "id": "chp-series-invalid-length",
+      "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "production_factor_series": [0.2, 0.8]}},
+      "stage": "cross_clean", "error": ["CHP", "production_factor_series", "Invalid length"]
+    }
+  ]
+}

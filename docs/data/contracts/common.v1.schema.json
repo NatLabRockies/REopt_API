@@ -31,7 +31,7 @@
       "properties": {
         "schema_version": {"const": 1},
         "api_major": {"const": 3},
-        "scope": {"enum": ["pilot", "full"]},
+        "scope": {"enum": ["pilot", "partial", "full"]},
         "groups": {
           "type": "object",
           "minProperties": 1,
@@ -124,15 +124,22 @@
           "uniqueItems": true,
           "items": {
             "type": "array",
-            "minItems": 1,
             "uniqueItems": true,
             "items": {"$ref": "#/$defs/name"}
           }
         },
-        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
+        "declaration_source": {"$ref": "#/$defs/source"}
       },
       "if": {"properties": {"possible_sets": {"minItems": 1}}},
-      "then": {"properties": {"rules": {"minItems": 1}}},
+      "then": {
+        "anyOf": [
+          {"properties": {"rules": {"minItems": 1}}},
+          {"required": ["declaration_source"]}
+        ],
+        "if": {"properties": {"possible_sets": {"contains": {"maxItems": 0}}}},
+        "then": {"required": ["declaration_source"]}
+      },
       "additionalProperties": false
     },
     "outcome": {

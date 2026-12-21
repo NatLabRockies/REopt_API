@@ -7,6 +7,8 @@ from unittest.mock import patch
 from bs4 import BeautifulSoup
 
 from docs.tools.bootstrap_export import ComposeRun, validate_config
+from docs.tools.check_api_handoff import expand_repeated_values
+from docs.tools.check_julia_constructor_export import transformed_input_evidence
 from docs.tools.generate_doc_tables import DOCS, TOPICS, cell, compare_cases, load_json, verify_rendered
 from docs.tools.run_pilot import run_compose_exports
 from docs.tools.validate_contracts import validate_snapshot
@@ -16,6 +18,30 @@ PILOT = DOCS / "build" / "pilot"
 
 
 class PilotTest(unittest.TestCase):
+    def test_calendar_series_comparison_accepts_roundoff_but_not_shifted_hours(self):
+        fixture = {"id": "calendar", "expected": {"load": {"concat": [{"repeat": [1], "count": 2}, [0]]}},
+                   "series_abs_tolerance": {"load": 1e-10}}
+        fixture = expand_repeated_values(fixture)
+        observation = {"id": "calendar", "stage": "accepted", "absent": [], "values": {"load": [1 + 1e-12, 1, 0]}}
+        compare_cases([fixture], [observation])
+        for shifted in ([0, 1, 1], [1 + 1e-8, 1, 0], [1, 0], [True, 1, 0]):
+            with self.subTest(shifted=shifted), self.assertRaisesRegex(ValueError, "expected accepted"):
+                compare_cases([fixture], [{**observation, "values": {"load": shifted}}])
+
+    def test_transformed_input_requires_a_supplied_field_and_verified_output(self):
+        field = "CoolingLoad.thermal_loads_ton"
+        case = {"id": "tons", "inputs": {"thermal_loads_ton": [1]},
+                "transformed": {"thermal_loads_ton": ["loads_kw_thermal"]}}
+        fixtures = {"CoolingLoad": {"cases": [case]}}
+        verified = {"tons": {"values": {"loads_kw_thermal": [3.51685]}}}
+        self.assertEqual(transformed_input_evidence(fixtures, verified, {field}), {
+            field: [{"probe_id": "tons", "observed_fields": ["loads_kw_thermal"]}],
+        })
+        with self.assertRaisesRegex(ValueError, "unmatched, supplied API input"):
+            transformed_input_evidence(fixtures, verified, set())
+        with self.assertRaisesRegex(ValueError, "verified outputs"):
+            transformed_input_evidence(fixtures, {"tons": {"values": {}}}, {field})
+
     def test_comparison_rejects_missing_cases_and_changed_meaning(self):
         fixture = [{"id": "p-zero", "expected": {"cost": 0}}]
         observation = {"id": "p-zero", "stage": "accepted", "values": {"cost": False}, "absent": []}

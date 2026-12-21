@@ -1,4 +1,5 @@
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -6,16 +7,49 @@ import tempfile
 from pathlib import Path
 
 from .bootstrap_export import ComposeRun
-from .generate_doc_tables import DOCS, TOPICS, generate, verify_rendered
+from .generate_doc_tables import DOCS, TOPICS, generate, load_json, verify_rendered
+from .inventory_inputs import MAP
+from .scaffold_topics import NAV_END, NAV_START, page_content, topic_pages
 
 
 REPO = DOCS.parent
 BUILD = DOCS / "build"
 
 
+def copy_pilot_source(source, destination, mapping):
+    topics = topic_pages(mapping)
+    omitted = set()
+
+    def ignore_draft_pages(directory, names):
+        relative = Path(directory).relative_to(source)
+        ignored = []
+        for name in names:
+            path = relative / name
+            topic = topics.get(path.as_posix())
+            if topic and (source / path).read_text(encoding="utf-8") == page_content(*topic):
+                ignored.append(name)
+                omitted.add(path.with_suffix("").as_posix())
+        return ignored
+
+    shutil.copytree(source, destination, ignore=ignore_draft_pages)
+    for chapter in {Path(path).parent for path in omitted}:
+        index = destination / chapter / "index.md"
+        contents = index.read_text(encoding="utf-8")
+
+        def drop_unavailable(match):
+            block = match[0]
+            remaining = "\n".join(line for line in block.split("\n") if f"{chapter.as_posix()}/{line}" not in omitted)
+            if re.search(r"^:maxdepth: 1\n\n```$", remaining, re.MULTILINE):
+                return ""
+            return remaining
+
+        compiled = re.sub(rf"{re.escape(NAV_START)}.*?{re.escape(NAV_END)}", drop_unavailable, contents, flags=re.DOTALL)
+        index.write_text(compiled, encoding="utf-8", newline="\n")
+
+
 def build_html(staged):
     source = staged / "source"
-    shutil.copytree(DOCS / "source", source)
+    copy_pilot_source(DOCS / "source", source, load_json(MAP))
     fragments = source / "_generated" / "pilot"
     shutil.copytree(staged / "fragments", fragments)
     chapter = source / "technologies"

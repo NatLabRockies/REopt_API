@@ -1,0 +1,93 @@
+[
+  {
+    "id": "chp-field-defaults",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7}},
+    "expected": {
+      "CHP.can_curtail": false, "CHP.can_export_beyond_nem_limit": false, "CHP.can_net_meter": false,
+      "CHP.can_serve_dhw": true, "CHP.can_serve_process_heat": true, "CHP.can_serve_space_heating": true,
+      "CHP.can_supply_steam_turbine": false, "CHP.can_wholesale": false, "CHP.existing_kw": 0,
+      "CHP.federal_rebate_per_kw": 0, "CHP.follow_electrical_load": false, "CHP.follow_heating_load": false,
+      "CHP.fuel_type": "natural_gas", "CHP.include_cooling_in_chp_size": false, "CHP.macrs_itc_reduction": 0.5,
+      "CHP.min_kw": 0, "CHP.om_cost_per_hr_per_kw_rated": 0, "CHP.om_cost_per_kw": 0,
+      "CHP.production_incentive_max_benefit": 1000000000, "CHP.production_incentive_max_kw": 0,
+      "CHP.production_incentive_per_kwh": 0, "CHP.production_incentive_years": 0, "CHP.ramp_rate_fraction_per_hour": 1,
+      "CHP.reduces_demand_charges": true, "CHP.serve_absorption_chiller_only": false, "CHP.standby_rate_per_kw_per_month": 0,
+      "CHP.state_ibi_fraction": 0, "CHP.state_ibi_max": 10000000000, "CHP.state_rebate_max": 10000000000,
+      "CHP.state_rebate_per_kw": 0, "CHP.supplementary_firing_efficiency": 0.92,
+      "CHP.supplementary_firing_installed_cost_per_mmbtu_per_hour": 20000, "CHP.supplementary_firing_max_ratio": 1,
+      "CHP.utility_ibi_fraction": 0, "CHP.utility_ibi_max": 10000000000, "CHP.utility_rebate_max": 10000000000,
+      "CHP.utility_rebate_per_kw": 0, "CHP.fuel_cost_per_mmbtu": 7
+    },
+    "absent": [
+      "CHP.cooling_thermal_factor", "CHP.electric_efficiency_full_load", "CHP.electric_efficiency_half_load",
+      "CHP.federal_itc_fraction", "CHP.installed_cost_per_kw", "CHP.macrs_bonus_fraction", "CHP.macrs_option_years",
+      "CHP.max_kw", "CHP.min_allowable_kw", "CHP.min_turn_down_fraction", "CHP.months_serving_absorption_chiller_only",
+      "CHP.om_cost_per_kwh", "CHP.prime_mover", "CHP.size_class", "CHP.tech_sizes_for_cost_curve",
+      "CHP.thermal_efficiency_full_load", "CHP.thermal_efficiency_half_load"
+    ]
+  },
+  {
+    "id": "chp-fields-explicit",
+    "expect_worker_echo": true,
+    "inputs": {
+      "CHP": {
+        "fuel_cost_per_mmbtu": [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+        "can_curtail": true, "can_export_beyond_nem_limit": true, "can_net_meter": true,
+        "can_serve_dhw": false, "can_serve_process_heat": false, "can_serve_space_heating": false,
+        "can_supply_steam_turbine": true, "can_wholesale": true, "existing_kw": 10,
+        "federal_rebate_per_kw": 20, "follow_electrical_load": true, "follow_heating_load": true,
+        "fuel_type": "propane", "include_cooling_in_chp_size": true, "macrs_itc_reduction": 0.4,
+        "min_kw": 10, "om_cost_per_hr_per_kw_rated": 0.01, "om_cost_per_kw": 5,
+        "production_incentive_max_benefit": 5000, "production_incentive_max_kw": 200,
+        "production_incentive_per_kwh": 0.01, "production_incentive_years": 3, "ramp_rate_fraction_per_hour": 0.8,
+        "reduces_demand_charges": false, "serve_absorption_chiller_only": true, "standby_rate_per_kw_per_month": 2,
+        "state_ibi_fraction": 0.1, "state_ibi_max": 3000, "state_rebate_max": 1000, "state_rebate_per_kw": 20,
+        "supplementary_firing_efficiency": 0.9, "supplementary_firing_installed_cost_per_mmbtu_per_hour": 21000,
+        "supplementary_firing_max_ratio": 1.5, "utility_ibi_fraction": 0.1, "utility_ibi_max": 3000,
+        "utility_rebate_max": 1000, "utility_rebate_per_kw": 20,
+        "cooling_thermal_factor": 0.9, "electric_efficiency_full_load": 0.34, "electric_efficiency_half_load": 0.30,
+        "federal_itc_fraction": 0.1, "installed_cost_per_kw": [2000, 1800], "macrs_bonus_fraction": 0.2,
+        "macrs_option_years": 5, "max_kw": 200, "min_allowable_kw": 40, "min_turn_down_fraction": 0.3,
+        "months_serving_absorption_chiller_only": [6, 7], "om_cost_per_kwh": 0.02, "prime_mover": "recip_engine",
+        "size_class": 2, "tech_sizes_for_cost_curve": [100, 200],
+        "thermal_efficiency_full_load": 0.45, "thermal_efficiency_half_load": 0.42
+      }
+    }
+  },
+  {
+    "id": "chp-primary-fuel-cost-required",
+    "inputs": {"CHP": {}},
+    "stage": "clean", "error": ["CHP", "required inputs", "Must provide fuel_cost_per_mmbtu"]
+  },
+  {
+    "id": "chp-secondary-fuel-cost-required",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_type": "propane", "fuel2_switch_start_year": 5}},
+    "stage": "clean", "error": ["CHP", "fuel2_cost_per_mmbtu", "Must provide fuel2_cost_per_mmbtu"]
+  },
+  {
+    "id": "chp-secondary-fuel-switch-conflict",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5,
+                        "fuel_max_period": "month", "fuel_max_mmbtu_per_period": 100}},
+    "stage": "clean", "error": ["CHP", "fuel2_switch_start_year", "cannot be combined with fuel_max_period"]
+  },
+  {
+    "id": "chp-reserve-grid-omitted",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7}},
+    "expected": {"CHP.operating_reserve_required_fraction": 0}
+  },
+  {
+    "id": "chp-reserve-off-grid-omitted",
+    "inputs": {"Settings": {"off_grid_flag": true}, "CHP": {"fuel_cost_per_mmbtu": 7}},
+    "expected": {"CHP.operating_reserve_required_fraction": 0}
+  },
+  {
+    "id": "chp-reserve-grid-explicit",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "operating_reserve_required_fraction": 0.3}},
+    "expected": {"CHP.operating_reserve_required_fraction": 0}
+  },
+  {
+    "id": "chp-reserve-off-grid-explicit",
+    "inputs": {"Settings": {"off_grid_flag": true}, "CHP": {"fuel_cost_per_mmbtu": 7, "operating_reserve_required_fraction": 0.3}},
+    "expected": {"CHP.operating_reserve_required_fraction": 0.3}
+  }
+]

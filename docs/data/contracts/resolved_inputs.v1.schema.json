@@ -32,6 +32,7 @@
                 },
                 "julia_for_api": {"$ref": "common#/$defs/default"},
                 "standalone_julia": {"$ref": "common#/$defs/default"},
+                "standalone_evidence": {"$ref": "#/$defs/standalone_evidence"},
                 "web_tool_prefill": {
                   "type": "object",
                   "required": ["default", "probe_ids"],
@@ -45,6 +46,12 @@
                   "additionalProperties": false
                 }
               },
+              "if": {"required": ["standalone_evidence"]},
+              "then": {
+                "if": {"properties": {"standalone_evidence": {"properties": {"kind": {"const": "default_rule"}}}}},
+                "then": {"required": ["standalone_julia"]},
+                "else": {"not": {"required": ["standalone_julia"]}}
+              },
               "unevaluatedProperties": false
             }
           },
@@ -52,6 +59,65 @@
         },
         "additionalProperties": false
       }
+    }
+  },
+  "if": {"properties": {"scope": {"const": "full"}}, "required": ["scope"]},
+  "then": {
+    "properties": {
+      "groups": {
+        "additionalProperties": {"properties": {"fields": {"items": {"required": ["standalone_evidence"]}}}}
+      }
+    }
+  },
+  "$defs": {
+    "standalone_evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "probe_ids"],
+          "properties": {
+            "kind": {"const": "default_rule"},
+            "probe_ids": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"$ref": "common#/$defs/text"}
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "probes"],
+          "properties": {
+            "kind": {"const": "transformed"},
+            "probes": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": ["probe_id", "observed_fields"],
+                "properties": {
+                  "probe_id": {"$ref": "common#/$defs/text"},
+                  "observed_fields": {
+                    "type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"$ref": "common#/$defs/name"}
+                  },
+                  "transport": {"const": "synthetic_http"}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "reason"],
+          "properties": {
+            "kind": {"const": "api_only"},
+            "reason": {"$ref": "common#/$defs/text"}
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "unevaluatedProperties": false

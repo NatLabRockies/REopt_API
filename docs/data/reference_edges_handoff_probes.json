@@ -1,0 +1,126 @@
+[
+  {
+    "id": "meta-and-renewables-omitted",
+    "inputs": {"Meta": {}, "PV": {"max_kw": 0}, "Wind": {"max_kw": 0}},
+    "expected": {"PV.name": "PV"},
+    "absent": ["Meta.address", "Meta.description", "PV.production_factor_series", "Wind.pressure_atmospheres",
+               "Wind.production_factor_series", "Wind.temperature_celsius", "Wind.wind_direction_degrees", "Wind.wind_meters_per_sec",
+               "ElectricTariff.urdb_label", "ElectricTariff.urdb_rate_name", "ElectricTariff.urdb_utility_name", "ElectricTariff.urdb_response"]
+  },
+  {
+    "id": "meta-not-forwarded",
+    "inputs": {"Meta": {"address": "Example address for docs", "description": "Documentation fixture"}},
+    "expected": {},
+    "absent": ["Meta"]
+  },
+  {
+    "id": "pv-explicit-name",
+    "inputs": {"PV": {"name": "Roof array", "max_kw": 0}},
+    "expected": {"PV.name": "Roof array"}
+  },
+  {
+    "id": "pv-named-array-members",
+    "inputs": {"PV": [{"name": "Roof", "max_kw": 0}, {"name": "Ground", "max_kw": 0}]},
+    "expected": {"PV.0.name": "Roof", "PV.1.name": "Ground"}
+  },
+  {
+    "id": "pv-empty-name",
+    "inputs": {"PV": {"name": "", "max_kw": 0}},
+    "expected": {},
+    "absent": ["PV.name"]
+  },
+  {
+    "id": "renewable-worker-series-resampled",
+    "inputs": {
+      "Settings": {"time_steps_per_hour": 2},
+      "PV": {"max_kw": 100, "production_factor_series": {"repeat":[0.2,0.3],"count":4380}},
+      "Wind": {"max_kw": 100, "production_factor_series": {"repeat":[0.3,0.5],"count":4380},
+               "pressure_atmospheres": {"repeat":[0.9,1],"count":4380},
+               "temperature_celsius": {"repeat":[15,20],"count":4380},
+               "wind_direction_degrees": {"repeat":[120,140],"count":4380},
+               "wind_meters_per_sec": {"repeat":[5,7],"count":4380}}
+    },
+    "expected": {
+      "PV.production_factor_series": {"repeat":[0.2,0.2,0.3,0.3],"count":4380},
+      "Wind.production_factor_series": {"repeat":[0.3,0.3,0.5,0.5],"count":4380},
+      "Wind.pressure_atmospheres": {"repeat":[0.9,0.9,1,1],"count":4380},
+      "Wind.temperature_celsius": {"repeat":[15,15,20,20],"count":4380},
+      "Wind.wind_direction_degrees": {"repeat":[120,120,140,140],"count":4380},
+      "Wind.wind_meters_per_sec": {"repeat":[5,5,7,7],"count":4380}
+    }
+  },
+  {
+    "id": "wind-invalid-resource-length",
+    "inputs": {"Wind": {"max_kw":100,"wind_meters_per_sec":[5,7]}},
+    "stage":"cross_clean", "error":["Wind","wind_meters_per_sec","Invalid length"]
+  },
+  {
+    "id": "pv-invalid-production-length",
+    "inputs": {"PV": {"max_kw":100,"production_factor_series":[0.2,0.3]}},
+    "stage":"cross_clean", "error":["PV","production_factor_series","Invalid length"]
+  },
+  {
+    "id": "tariff-worker-urdb-label",
+    "inputs": {"ElectricTariff": {"urdb_label": "phase-2c-fixture-label"}},
+    "expect_worker_echo": true
+  },
+  {
+    "id": "tariff-worker-urdb-name-pair",
+    "inputs": {"ElectricTariff": {"urdb_rate_name": "Fixture General Service", "urdb_utility_name": "Example Utility"}},
+    "expect_worker_echo": true
+  },
+  {
+    "id": "tariff-worker-urdb-name-incomplete",
+    "inputs": {"ElectricTariff": {"urdb_rate_name": "Fixture General Service"}},
+    "stage":"clean", "error":["ElectricTariff","required inputs","Must provide at least one set"]
+  },
+  {
+    "id": "tariff-worker-urdb-response",
+    "inputs": {"ElectricTariff": {"urdb_response": {
+      "label": "phase-2c-custom-fixture",
+      "energyratestructure": [[{"rate": 0.12, "unit": "kWh"}]],
+      "energyweekdayschedule": {"repeat":[{"repeat":[0],"count":24}],"count":12},
+      "energyweekendschedule": {"repeat":[{"repeat":[0],"count":24}],"count":12}
+    }}},
+    "expect_worker_echo": true
+  },
+  {
+    "id": "tariff-worker-urdb-invalid-response",
+    "inputs": {"ElectricTariff": {"urdb_response": {"energyratestructure": [[{"rate":0.12,"unit":"kWh"}]]}}},
+    "stage":"clean", "error":["ElectricTariff","urdb_response"]
+  },
+  {
+    "id": "ghp-exchanger-inputs-omitted",
+    "inputs": {"GHP": {"building_sqft": 10000}},
+    "expected": {},
+    "absent": ["GHP.ghpghx_inputs", "GHP.ghpghx_responses", "GHP.ghpghx_response_uuids"]
+  },
+  {
+    "id": "ghp-exchanger-inline-inputs",
+    "inputs": {"GHP": {"building_sqft": 10000, "ghpghx_inputs": [{"borehole_depth_ft": 300}]}},
+    "expected": {"GHP.ghpghx_inputs": [{"borehole_depth_ft": 300}]},
+    "absent": ["GHP.ghpghx_response_uuids", "GHP.ghpghx_responses"]
+  },
+  {
+    "id": "ghp-exchanger-invalid-nested-input",
+    "inputs": {"GHP": {"building_sqft": 10000, "ghpghx_inputs": [{"borehole_depth_ft": 900}]}},
+    "stage": "cross_clean", "error": ["GHP", "ghpghx_inputs", "borehole_depth_ft"]
+  },
+  {
+    "id": "ghp-exchanger-inline-response",
+    "inputs": {"GHP": {"building_sqft": 10000, "ghpghx_responses": [{"outputs":{"number_of_boreholes":8}}]}},
+    "expected": {"GHP.ghpghx_responses": [{"outputs":{"number_of_boreholes":8}}]},
+    "absent": ["GHP.ghpghx_inputs", "GHP.ghpghx_response_uuids"]
+  },
+  {
+    "id": "ghp-exchanger-response-from-database",
+    "inputs": {"GHP": {"building_sqft": 10000, "ghpghx_response_uuids": ["db31ac59-af42-4fec-b8a0-060a6900c2e0"],
+               "ghpghx_responses": [{"outputs":{"number_of_boreholes":8}}]}},
+    "expected": {
+      "GHP.ghpghx_responses.0.ghp_uuid": "db31ac59-af42-4fec-b8a0-060a6900c2e0",
+      "GHP.ghpghx_responses.0.inputs.borehole_depth_ft": 315,
+      "GHP.ghpghx_responses.0.outputs.number_of_boreholes": 12
+    },
+    "absent": ["GHP.ghpghx_response_uuids"]
+  }
+]

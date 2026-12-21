@@ -1,0 +1,11 @@
+[
+  {"id":"wind-julia-commercial","topic":"Wind","inputs":{"size_class":"commercial","max_kw":0},"expected":{"installed_cost_per_kw":6728.0,"size_class":"commercial"}},
+  {"id":"wind-julia-residential","topic":"Wind","inputs":{"size_class":"residential","max_kw":0},"expected":{"installed_cost_per_kw":8960.0,"size_class":"residential"}},
+  {"id":"wind-julia-medium","topic":"Wind","inputs":{"size_class":"medium","max_kw":0},"expected":{"installed_cost_per_kw":4368.0,"size_class":"medium"}},
+  {"id":"wind-julia-large","topic":"Wind","inputs":{"size_class":"large","max_kw":0},"expected":{"installed_cost_per_kw":3477.0,"size_class":"large"}},
+  {"id":"wind-julia-explicit-zero","topic":"Wind","inputs":{"size_class":"commercial","max_kw":0,"installed_cost_per_kw":0},"expected":{"installed_cost_per_kw":0,"size_class":"commercial"}},
+  {"id":"wind-julia-api-cost","topic":"Wind","inputs":{"size_class":"commercial","max_kw":0,"installed_cost_per_kw":6782.0},"expected":{"installed_cost_per_kw":6782.0,"size_class":"commercial"}},
+  {"id":"wind-julia-inferred-class","topic":"Wind","inputs":{"average_elec_load":75,"max_kw":0},"expected":{"installed_cost_per_kw":6728.0,"size_class":"commercial"}},
+  {"id":"financial-julia-commercial","topic":"Financial","inputs":{"sector":"commercial/industrial"},"expected":{"offtaker_discount_rate_fraction":0.0586}},
+  {"id":"financial-julia-federal","topic":"Financial","inputs":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch","federal_sector_state":"CO"},"expected":{"offtaker_discount_rate_fraction":0.045}}
+]

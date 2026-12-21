@@ -1,0 +1,127 @@
+[
+  {
+    "evidence": {
+      "field": "Wind.installed_cost_per_kw",
+      "size_class": "commercial",
+      "unit": "USD/kW",
+      "api": 6782.0,
+      "standalone_julia": 6728.0,
+      "api_probe": "wind-class-lookup",
+      "julia_probe": "wind-julia-commercial",
+      "reopt_jl": {
+        "version": "1.1.0",
+        "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"
+      }
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified behaviors in this session on 2026-12-20."
+  },
+  {
+    "evidence": {
+      "field": "AbsorptionChiller.max_ton",
+      "api": 100000000.0, "standalone_julia": 10000000000.0,
+      "api_probe_ids": ["heat-tech-omitted"], "julia_probe": "absorption-chiller-small-hot-water",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "AbsorptionChillerInputs.max_ton"},
+      "julia_source": {"layer": "julia", "file": "src/core/absorption_chiller.jl", "symbol": "REopt.AbsorptionChiller"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "CHP.production_incentive_max_kw",
+      "api": 0.0, "standalone_julia": 1000000000.0,
+      "api_probe_ids": ["chp-field-defaults"], "julia_probe": "chp-constructor-electric-load-sizing",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "CHPInputs.production_incentive_max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/chp.jl", "symbol": "REopt.CHP"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "CST.max_kw",
+      "api": 1000000000.0, "standalone_julia": 10000000000.0,
+      "api_probe_ids": ["heat-tech-omitted"], "julia_probe": "cst-default-type",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "CSTInputs.max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/cst.jl", "symbol": "REopt.CST"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "ElectricHeater.can_supply_steam_turbine",
+      "api": true, "standalone_julia": false,
+      "api_probe_ids": ["thermal-declarations-omitted"], "julia_probe": "electric-heater-defaults",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "ElectricHeaterInputs.can_supply_steam_turbine"},
+      "julia_source": {"layer": "julia", "file": "src/core/electric_heater.jl", "symbol": "REopt.ElectricHeater"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "ElectricStorage.max_kw",
+      "api": 1000000000.0, "standalone_julia": 100000.0,
+      "api_probe_ids": ["storage-financial-omitted"], "julia_probe": "battery-context-defaults",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "ElectricStorageInputs.max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/energy_storage/electric_storage.jl", "symbol": "REopt.ElectricStorage"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "Financial.value_of_lost_load_per_kwh",
+      "api": 0, "standalone_julia": 1.0,
+      "api_probe_ids": ["site-financial-omitted"], "julia_probe": "financial-commercial-outside-camx",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "FinancialInputs.value_of_lost_load_per_kwh"},
+      "julia_source": {"layer": "julia", "file": "src/core/financial.jl", "symbol": "REopt.Financial"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "Generator.max_kw",
+      "api": 1000000000.0, "standalone_julia": 1000000.0,
+      "api_probe_ids": ["generation-scalar-defaults"], "julia_probe": "generator-omitted",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "GeneratorInputs.max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/generator.jl", "symbol": "REopt.Generator"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "Generator.production_incentive_max_kw",
+      "api": 0.0, "standalone_julia": 1000000000.0,
+      "api_probe_ids": ["generation-scalar-defaults"], "julia_probe": "generator-omitted",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "GeneratorInputs.production_incentive_max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/generator.jl", "symbol": "REopt.Generator"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  },
+  {
+    "evidence": {
+      "field": "SteamTurbine.max_kw",
+      "api": 100000000.0, "standalone_julia": 1000000000.0,
+      "api_probe_ids": ["thermal-storage-turbine-omitted"], "julia_probe": "steam-turbine-no-boiler-load",
+      "api_source": {"layer": "api", "file": "reoptjl/models.py", "symbol": "SteamTurbineInputs.max_kw"},
+      "julia_source": {"layer": "julia", "file": "src/core/steam_turbine.jl", "symbol": "REopt.SteamTurbine"},
+      "reopt_jl": {"version": "1.1.0", "tree_hash": "5a39f3ecddba40783e3bee8430f92223cf1e85ab"}
+    },
+    "decision": "document_both",
+    "reference": "Grant Ellwood approved documenting both verified values in this session on 2026-12-20; runtime resolution deferred."
+  }
+]

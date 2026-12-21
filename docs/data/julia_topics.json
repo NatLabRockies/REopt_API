@@ -1,0 +1,39 @@
+{
+  "Meta": {"status": "api_only", "reason": "User-provided job metadata; no standalone scenario constructor is mapped."},
+  "Settings": {"status": "direct", "symbol": "Settings",
+    "api_wrapper_fields": {
+      "optimality_tolerance": "julia_src/http.jl removes this Settings key and passes it to SolverAttributes before calling REoptInputs.",
+      "run_bau": "julia_src/http.jl removes this Settings key and uses it to select one or two JuMP models before calling REoptInputs.",
+      "timeout_seconds": "julia_src/http.jl removes this Settings key and passes it to SolverAttributes before calling REoptInputs."
+    }},
+  "Financial": {"status": "direct", "symbol": "Financial"},
+  "Site": {"status": "direct", "symbol": "Site"},
+  "ElectricLoad": {"status": "transformed", "symbol": "ElectricLoad", "reason": "Scenario normalizes load arrays and passes site and settings context."},
+  "ElectricTariff": {"status": "transformed", "symbol": "ElectricTariff", "reason": "Scenario supplies the electric load and settings context; applicable tariff input sets still need runtime reconciliation."},
+  "ElectricUtility": {"status": "transformed", "symbol": "ElectricUtility", "reason": "Scenario treats off-grid utility inputs differently and supplies load and site context."},
+  "CoolingLoad": {"status": "transformed", "symbol": "CoolingLoad", "reason": "Scenario supplies electric load, chiller and site context before constructing the load."},
+  "SpaceHeatingLoad": {"status": "transformed", "symbol": "HeatingLoad", "storage_type": "SpaceHeatingLoad", "reason": "Shares a constructor with other heating loads and receives load-specific context."},
+  "DomesticHotWaterLoad": {"status": "transformed", "symbol": "HeatingLoad", "storage_type": "DomesticHotWaterLoad", "reason": "Shares a constructor with other heating loads and receives load-specific context."},
+  "ProcessHeatLoad": {"status": "transformed", "symbol": "HeatingLoad", "storage_type": "ProcessHeatLoad", "reason": "Shares a constructor with other heating loads and receives load-specific context."},
+  "PV": {"status": "direct", "symbol": "PV"},
+  "ElectricStorage": {"status": "transformed", "symbol": "ElectricStorage", "storage_type": "ElectricStorageDefaults", "reason": "Scenario passes a dictionary and separate load, finance, and site context; defaults type fields are evidence, not the public input contract."},
+  "Wind": {"status": "direct", "symbol": "Wind"},
+  "Generator": {"status": "direct", "symbol": "Generator"},
+  "ExistingChiller": {"status": "transformed", "symbol": "ExistingChiller", "reason": "Scenario combines explicit chiller data with cooling-load-derived inputs."},
+  "ExistingBoiler": {"status": "transformed", "symbol": "ExistingBoiler", "reason": "Scenario combines explicit boiler inputs with heating-load-derived inputs."},
+  "Boiler": {"status": "direct", "symbol": "Boiler"},
+  "HotThermalStorage": {"status": "transformed", "symbol": "HotThermalStorage", "storage_type": "HotThermalStorageDefaults", "reason": "Scenario passes a dictionary with separate finance and settings context."},
+  "HighTempThermalStorage": {"status": "transformed", "symbol": "HighTempThermalStorage", "storage_type": "HighTempThermalStorageDefaults", "reason": "Scenario passes a dictionary with separate finance and settings context."},
+  "ColdThermalStorage": {"status": "transformed", "symbol": "ColdThermalStorage", "storage_type": "ColdThermalStorageDefaults", "reason": "Scenario passes a dictionary with separate finance and settings context."},
+  "CHP": {"status": "transformed", "symbol": "CHP", "reason": "Scenario accepts single or named multiple systems and supplies load and sizing context."},
+  "AbsorptionChiller": {"status": "transformed", "symbol": "AbsorptionChiller", "reason": "Scenario passes a dictionary and supplemental cooling parameters."},
+  "SteamTurbine": {"status": "transformed", "symbol": "SteamTurbine", "reason": "Scenario passes a dictionary and supplemental load context."},
+  "GHP": {"status": "transformed", "symbol": "GHP", "reason": "Scenario mediates the separate ground heat exchanger inputs and results before constructing options.",
+    "api_wrapper_fields": {
+      "ghpghx_response_uuids": "GHPInputs.clean in reoptjl/models.py resolves stored responses and clears the UUIDs before worker serialization; the pinned Julia constructor receives responses, not API database identifiers."
+    }},
+  "ElectricHeater": {"status": "direct", "symbol": "ElectricHeater"},
+  "ASHPSpaceHeater": {"status": "transformed", "symbol": "ASHPSpaceHeater", "storage_type": "ASHP", "reason": "Scenario supplies ambient temperature and loads before calling the space-heater factory."},
+  "ASHPWaterHeater": {"status": "transformed", "symbol": "ASHPWaterHeater", "storage_type": "ASHP", "reason": "Scenario supplies ambient temperature and load before calling the water-heater factory."},
+  "CST": {"status": "direct", "symbol": "CST"}
+}

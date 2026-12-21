@@ -8,8 +8,10 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import connections, models
 from django.db.models.fields import NOT_PROVIDED
 from django.contrib.postgres.fields import ArrayField
+from picklefield.fields import PickledObjectField
 
 from .api_pilot import configure_api_probe, create_probe_tables, observe_api_case, read_metadata, scenario
+from .inventory_inputs import DIRECTIONS, MAP, collect_metadata, validate_topics
 from .pilot_postgres import temporary_postgres
 
 
@@ -21,21 +23,27 @@ def source(symbol):
     return {"layer": "api", "file": "reoptjl/models.py", "symbol": symbol}
 
 
-def field_shape(field):
+def field_shape(field, *, accepts_scalar=True):
     if isinstance(field, ArrayField):
-        item = field_shape(field.base_field)
+        item = field_shape(field.base_field, accepts_scalar=False)
+        array = {"type": ["array", "null"] if field.null else "array", "items": item}
         # v3 accepts a scalar and the validator normalizes it to an array.
-        return {"anyOf": [item, {"type": "array", "items": item}]}
+        return {"anyOf": [item, array]} if accepts_scalar else array
+    if isinstance(field, models.JSONField):
+        types = ["object", "array", "string", "number", "boolean"]
+        return {"type": types + ["null"] if field.null else types}
+    if isinstance(field, PickledObjectField) and field.name == "unavailability_periods":
+        return {"type": ["object", "null"] if field.null else "object"}
     for model_type, json_type in (
         (models.BooleanField, "boolean"), (models.FloatField, "number"),
         (models.IntegerField, "integer"), (models.TextField, "string"),
     ):
         if isinstance(field, model_type):
             return {"type": [json_type, "null"] if field.null else json_type}
-    raise ValueError(f"No pilot shape mapping for {field}")
+    raise ValueError(f"No metadata shape mapping for {field}")
 
 
-def field_record(group, model, name, unit, metadata, *, is_input):
+def field_record(group, model, name, unit, metadata, *, is_input, full=False):
     field_id = f"{group}.{name}"
     field = model._meta.get_field(name)
     if name not in metadata and (not is_input or field_id not in UNADVERTISED):
@@ -43,11 +51,16 @@ def field_record(group, model, name, unit, metadata, *, is_input):
     origin = source(f"{model.__name__}.{name}")
     info = metadata.get(name, {})
     record = {
-        "id": field_id, "native_type": field.get_internal_type(), "shape": field_shape(field),
+        "id": field_id, "native_type": field.get_internal_type(),
+        "shape": field_shape(field, accepts_scalar=is_input or not full),
         "description": str(field.help_text) or f"Optimized {group} capacity.",
         "units": {"status": "known", "label": unit} if unit else {"status": "unitless"},
         "source": origin,
     }
+    if full:
+        record["description"] = str(field.help_text) or "No description is declared in v3 metadata."
+        if unit is None and not isinstance(field, models.BooleanField):
+            record["units"] = {"status": "unknown", "reason": "Units have not been verified for this field."}
     if not is_input:
         return record
 
@@ -58,6 +71,8 @@ def field_record(group, model, name, unit, metadata, *, is_input):
             raise ValueError(f"Declared default and help disagree for {field_id}")
     else:
         value = [] if field.default is list else getattr(field.default, "value", field.default)
+        if full and field.default is dict:
+            value = {}
         if callable(value) or ("default" in info and info["default"] != value):
             raise ValueError(f"Unresolved model/default metadata for {field_id}")
         declaration.update(kind="static", value=value)
@@ -160,11 +175,46 @@ def collect(fixture):
     }
 
 
-def export_from(database, data, fixture):
+def collect_full(fixture):
+    from reoptjl import models as api_models
+
+    mapping = json.loads(MAP.read_text(encoding="utf-8"))
+    validate_topics(mapping)
+    inventory = collect_metadata(mapping, configure=False)
+    if inventory["problems"]:
+        raise ValueError("Full export has unreconciled v3 coverage:\n" + "\n".join(inventory["problems"]))
+    envelope = {"schema_version": 1, "api_major": 3, "scope": "full"}
+    documents = {}
+    for direction in DIRECTIONS:
+        groups = {}
+        for group, entry in inventory["groups"][direction].items():
+            model = getattr(api_models, entry["topic"]["model"])
+            metadata = entry["metadata_fields"]
+            units = fixture["fields"].get(group, {}).get(direction, {})
+            fields = [
+                field_record(group, model, name, units.get(name), metadata, is_input=direction == "inputs", full=True)
+                for name in sorted(metadata.keys() | entry["reconciled_unadvertised"].keys())
+            ]
+            groups[group] = {"fields": fields}
+            if direction == "inputs":
+                constraints = {"possible_sets": entry["possible_sets"], "rules": []}
+                if entry["possible_sets"]:
+                    constraints["declaration_source"] = source(f"{model.__name__}.possible_sets")
+                groups[group]["constraints"] = constraints
+        documents[f"reopt_api_{direction}.json"] = {**envelope, "groups": groups}
+    full_probes = json.loads((MAP.parent / "full_api_probes.json").read_text(encoding="utf-8"))
+    documents["api_full_evidence.json"] = {
+        "deferrals": mapping["deferred_pending_verification"],
+        "observations": [observe(case) for case in [*fixture["cases"], *full_probes]],
+    }
+    return documents
+
+
+def export_from(database, data, fixture, scope):
     configure_api_probe(database)
     try:
         create_probe_tables(data)
-        return collect(fixture)
+        return collect_full(fixture) if scope == "full" else collect(fixture)
     finally:
         connections.close_all()
 
@@ -185,8 +235,8 @@ def compose_database():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Export v3 pilot metadata from a disposable cluster")
-    parser.add_argument("--scope", choices=("pilot",), required=True)
+    parser = argparse.ArgumentParser(description="Export v3 metadata from a disposable cluster")
+    parser.add_argument("--scope", choices=("pilot", "full"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--database", choices=("native", "compose"), default="native")
     args = parser.parse_args()
@@ -195,13 +245,13 @@ def main():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     if args.database == "compose":
         database, data = compose_database()
-        documents = export_from(database, data, fixture)
+        documents = export_from(database, data, fixture, args.scope)
     else:
         bin_dir = os.environ.get("REOPT_PILOT_PG_BIN")
         if not bin_dir:
             parser.error("set REOPT_PILOT_PG_BIN to a PostgreSQL 18 binary directory")
         with temporary_postgres(Path(bin_dir)) as (database, data):
-            documents = export_from(database, data, fixture)
+            documents = export_from(database, data, fixture, args.scope)
     for name, document in documents.items():
         (args.out / name).write_text(
             json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n",

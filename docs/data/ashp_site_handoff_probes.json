@@ -1,0 +1,97 @@
+[
+  {
+    "id": "ashp-site-defaults",
+    "inputs": {"ASHPSpaceHeater": {}, "ASHPWaterHeater": {}},
+    "expected": {
+      "ASHPSpaceHeater.avoided_capex_by_ashp_present_value": 0, "ASHPSpaceHeater.force_dispatch": true,
+      "ASHPSpaceHeater.min_ton": 0, "ASHPSpaceHeater.min_allowable_peak_capacity_fraction": 0.25,
+      "ASHPWaterHeater.avoided_capex_by_ashp_present_value": 0, "ASHPWaterHeater.force_dispatch": true,
+      "ASHPWaterHeater.min_ton": 0, "ASHPWaterHeater.min_allowable_peak_capacity_fraction": 0.25,
+      "Site.latitude": 34.58, "Site.longitude": -118.12
+    },
+    "absent": [
+      "ASHPSpaceHeater.back_up_temp_threshold_degF", "ASHPSpaceHeater.can_serve_cooling",
+      "ASHPSpaceHeater.cooling_cf_reference", "ASHPSpaceHeater.cooling_cop_reference", "ASHPSpaceHeater.cooling_reference_temps_degF",
+      "ASHPSpaceHeater.force_into_system", "ASHPSpaceHeater.heating_cf_reference", "ASHPSpaceHeater.heating_cop_reference",
+      "ASHPSpaceHeater.heating_reference_temps_degF", "ASHPSpaceHeater.installed_cost_per_ton", "ASHPSpaceHeater.macrs_bonus_fraction",
+      "ASHPSpaceHeater.macrs_option_years", "ASHPSpaceHeater.max_ton", "ASHPSpaceHeater.min_allowable_ton",
+      "ASHPSpaceHeater.om_cost_per_ton", "ASHPSpaceHeater.sizing_factor",
+      "ASHPWaterHeater.back_up_temp_threshold_degF", "ASHPWaterHeater.force_into_system", "ASHPWaterHeater.heating_cf_reference",
+      "ASHPWaterHeater.heating_cop_reference", "ASHPWaterHeater.heating_reference_temps_degF",
+      "ASHPWaterHeater.installed_cost_per_ton", "ASHPWaterHeater.macrs_bonus_fraction", "ASHPWaterHeater.macrs_option_years",
+      "ASHPWaterHeater.max_ton", "ASHPWaterHeater.min_allowable_ton", "ASHPWaterHeater.om_cost_per_ton", "ASHPWaterHeater.sizing_factor",
+      "Site.CO2_emissions_reduction_max_fraction", "Site.CO2_emissions_reduction_min_fraction", "Site.land_acres",
+      "Site.outdoor_air_temperature_degF", "Site.renewable_electricity_max_fraction", "Site.renewable_electricity_min_fraction",
+      "Site.roof_squarefeet"
+    ]
+  },
+  {
+    "id": "ashp-site-explicit",
+    "expect_worker_echo": true,
+    "absent": ["ASHPSpaceHeater.min_allowable_ton", "ASHPWaterHeater.min_allowable_peak_capacity_fraction"],
+    "inputs": {
+      "Site": {"latitude": 39.74, "longitude": -104.99, "land_acres": 4, "roof_squarefeet": 1000,
+               "CO2_emissions_reduction_min_fraction": 0.1, "CO2_emissions_reduction_max_fraction": 0.6,
+               "renewable_electricity_min_fraction": 0.2, "renewable_electricity_max_fraction": 0.8,
+               "outdoor_air_temperature_degF": {"repeat": [32, 45], "count": 4380}},
+      "ASHPSpaceHeater": {
+        "avoided_capex_by_ashp_present_value": 6000, "back_up_temp_threshold_degF": 5, "can_serve_cooling": true,
+        "cooling_cf_reference": [1.1, 1], "cooling_cop_reference": [3.8, 3.2], "cooling_reference_temps_degF": [75, 95],
+        "force_dispatch": false, "force_into_system": true,
+        "heating_cf_reference": [0.6, 1], "heating_cop_reference": [2.4, 3.5], "heating_reference_temps_degF": [5, 47],
+        "installed_cost_per_ton": 2000, "macrs_bonus_fraction": 0.2, "macrs_option_years": 5,
+        "max_ton": 40, "min_ton": 2, "om_cost_per_ton": 50, "sizing_factor": 1.15,
+        "min_allowable_peak_capacity_fraction": 0.4
+      },
+      "ASHPWaterHeater": {
+        "avoided_capex_by_ashp_present_value": 2000, "back_up_temp_threshold_degF": 10,
+        "force_dispatch": false, "force_into_system": true, "heating_cf_reference": [0.7, 1],
+        "heating_cop_reference": [2.3, 3.2], "heating_reference_temps_degF": [10, 47],
+        "installed_cost_per_ton": 1700, "macrs_bonus_fraction": 0.2, "macrs_option_years": 5,
+        "max_ton": 20, "min_ton": 1, "om_cost_per_ton": 40, "sizing_factor": 1.1,
+        "min_allowable_ton": 2
+      }
+    }
+  },
+  {
+    "id": "ashp-alternate-minimum",
+    "inputs": {"ASHPSpaceHeater": {"min_allowable_ton": 3}, "ASHPWaterHeater": {"min_allowable_peak_capacity_fraction": 0.5}},
+    "expected": {"ASHPSpaceHeater.min_allowable_ton": 3, "ASHPWaterHeater.min_allowable_peak_capacity_fraction": 0.5},
+    "absent": ["ASHPSpaceHeater.min_allowable_peak_capacity_fraction", "ASHPWaterHeater.min_allowable_ton"]
+  },
+  {
+    "id": "ashp-space-both-minimums",
+    "inputs": {"ASHPSpaceHeater": {"min_allowable_ton": 3, "min_allowable_peak_capacity_fraction": 0.5}},
+    "stage": "clean", "error": ["ASHPSpaceHeater", "bad inputs", "At most one of min_allowable_ton"]
+  },
+  {
+    "id": "ashp-water-both-minimums",
+    "inputs": {"ASHPWaterHeater": {"min_allowable_ton": 3, "min_allowable_peak_capacity_fraction": 0.5}},
+    "stage": "clean", "error": ["ASHPWaterHeater", "bad inputs", "At most one of min_allowable_ton"]
+  },
+  {
+    "id": "ashp-space-heating-length-mismatch",
+    "inputs": {"ASHPSpaceHeater": {"heating_cop_reference": [3]}},
+    "stage": "clean", "error": ["ASHPSpaceHeater", "mismatched length", "heating_cop_reference"]
+  },
+  {
+    "id": "ashp-space-cooling-length-mismatch",
+    "inputs": {"ASHPSpaceHeater": {"cooling_cop_reference": [3]}},
+    "stage": "clean", "error": ["ASHPSpaceHeater", "mismatched length", "cooling_cop_reference"]
+  },
+  {
+    "id": "ashp-water-heating-length-mismatch",
+    "inputs": {"ASHPWaterHeater": {"heating_cop_reference": [3]}},
+    "stage": "clean", "error": ["ASHPWaterHeater", "mismatched length", "heating_cop_reference"]
+  },
+  {
+    "id": "site-latitude-required",
+    "inputs": {"Site": {"longitude": -104.99}},
+    "stage": "clean_fields", "error": ["Site", "latitude"]
+  },
+  {
+    "id": "site-longitude-required",
+    "inputs": {"Site": {"latitude": 39.74}},
+    "stage": "clean_fields", "error": ["Site", "longitude"]
+  }
+]

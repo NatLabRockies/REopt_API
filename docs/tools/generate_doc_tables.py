@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -30,6 +31,27 @@ def same_value(left, right):
     return isinstance(left, bool) == isinstance(right, bool) and left == right
 
 
+def same_case_values(expected, observed, tolerances):
+    if not tolerances:
+        return same_value(expected, observed)
+    if not isinstance(observed, dict) or expected.keys() != observed.keys() or not tolerances.keys() <= expected.keys():
+        return False
+    for field, value in expected.items():
+        actual = observed[field]
+        if field not in tolerances:
+            if not same_value(value, actual):
+                return False
+            continue
+        tolerance = tolerances[field]
+        if (type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0
+                or not isinstance(value, list) or not isinstance(actual, list) or len(value) != len(actual)
+                or not all(type(a) in (int, float) and type(b) in (int, float)
+                           and math.isfinite(a) and math.isfinite(b) and abs(a - b) <= tolerance
+                           for a, b in zip(value, actual))):
+            return False
+    return True
+
+
 def compare_cases(fixtures, observations):
     expected_ids = [case["id"] for case in fixtures]
     observed_ids = [case["id"] for case in observations]
@@ -41,7 +63,7 @@ def compare_cases(fixtures, observations):
         case = by_id[fixture["id"]]
         stage = fixture.get("stage", "accepted")
         expected = fixture["expected"] if stage == "accepted" else {"rejected": fixture["error"][1]}
-        if (case["stage"] != stage or not same_value(expected, case["values"])
+        if (case["stage"] != stage or not same_case_values(expected, case["values"], fixture.get("series_abs_tolerance", {}))
                 or sorted(fixture.get("absent", [])) != sorted(case["absent"])):
             raise ValueError(f"{case['id']}: expected {stage} {expected} and omissions {fixture.get('absent', [])}, got {case}")
     return by_id

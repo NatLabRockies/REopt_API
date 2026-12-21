@@ -1,0 +1,88 @@
+[
+  {
+    "id": "thermal-storage-turbine-omitted",
+    "inputs": {"HotThermalStorage": {}, "ColdThermalStorage": {}, "HighTempThermalStorage": {}, "SteamTurbine": {}},
+    "expected": {
+      "HotThermalStorage.can_serve_dhw": true, "HotThermalStorage.can_serve_process_heat": false,
+      "HotThermalStorage.can_serve_space_heating": true, "HotThermalStorage.cool_water_temp_degF": 160,
+      "HotThermalStorage.hot_water_temp_degF": 180, "HotThermalStorage.installed_cost_per_gal": 1.9,
+      "HotThermalStorage.internal_efficiency_fraction": 0.999999, "HotThermalStorage.macrs_itc_reduction": 0,
+      "HotThermalStorage.max_gal": 0, "HotThermalStorage.min_gal": 0, "HotThermalStorage.om_cost_per_gal": 0,
+      "HotThermalStorage.soc_init_fraction": 0.5, "HotThermalStorage.soc_min_fraction": 0.1,
+      "HotThermalStorage.thermal_decay_rate_fraction": 0.0004, "HotThermalStorage.total_rebate_per_kwh": 0,
+      "ColdThermalStorage.cool_water_temp_degF": 44, "ColdThermalStorage.hot_water_temp_degF": 56,
+      "ColdThermalStorage.installed_cost_per_gal": 1.9, "ColdThermalStorage.internal_efficiency_fraction": 0.999999,
+      "ColdThermalStorage.macrs_itc_reduction": 0, "ColdThermalStorage.max_gal": 0, "ColdThermalStorage.min_gal": 0,
+      "ColdThermalStorage.om_cost_per_gal": 0, "ColdThermalStorage.soc_init_fraction": 0.5,
+      "ColdThermalStorage.soc_min_fraction": 0.1, "ColdThermalStorage.thermal_decay_rate_fraction": 0.0004,
+      "ColdThermalStorage.total_rebate_per_kwh": 0,
+      "HighTempThermalStorage.can_serve_dhw": false, "HighTempThermalStorage.can_serve_process_heat": true,
+      "HighTempThermalStorage.can_serve_space_heating": false, "HighTempThermalStorage.cool_temp_degF": 554,
+      "HighTempThermalStorage.hot_temp_degF": 1065, "HighTempThermalStorage.installed_cost_per_kwh": 86,
+      "HighTempThermalStorage.internal_efficiency_fraction": 0.999999, "HighTempThermalStorage.macrs_itc_reduction": 0,
+      "HighTempThermalStorage.max_kwh": 0, "HighTempThermalStorage.min_kwh": 0,
+      "HighTempThermalStorage.num_charge_hours": 4, "HighTempThermalStorage.num_discharge_hours": 10,
+      "HighTempThermalStorage.om_cost_per_kwh": 0, "HighTempThermalStorage.one_direction_flow": false,
+      "HighTempThermalStorage.soc_init_fraction": 0.5, "HighTempThermalStorage.soc_min_fraction": 0.1,
+      "HighTempThermalStorage.supply_turbine_only": false, "HighTempThermalStorage.thermal_decay_rate_fraction": 0.0004,
+      "HighTempThermalStorage.total_rebate_per_kwh": 0,
+      "SteamTurbine.can_curtail": false, "SteamTurbine.can_export_beyond_nem_limit": false, "SteamTurbine.can_net_meter": false,
+      "SteamTurbine.can_serve_dhw": true, "SteamTurbine.can_serve_process_heat": true,
+      "SteamTurbine.can_serve_space_heating": true, "SteamTurbine.can_wholesale": false,
+      "SteamTurbine.inlet_steam_superheat_degF": 0, "SteamTurbine.is_condensing": false,
+      "SteamTurbine.max_kw": 100000000, "SteamTurbine.min_kw": 0, "SteamTurbine.om_cost_per_kw": 0,
+      "SteamTurbine.outlet_steam_min_vapor_fraction": 0.8
+    },
+    "absent": [
+      "HotThermalStorage.macrs_bonus_fraction", "HotThermalStorage.macrs_option_years", "HotThermalStorage.total_itc_fraction",
+      "ColdThermalStorage.macrs_bonus_fraction", "ColdThermalStorage.macrs_option_years", "ColdThermalStorage.total_itc_fraction",
+      "HighTempThermalStorage.macrs_bonus_fraction", "HighTempThermalStorage.macrs_option_years", "HighTempThermalStorage.total_itc_fraction",
+      "SteamTurbine.electric_produced_to_thermal_consumed_ratio", "SteamTurbine.gearbox_generator_efficiency",
+      "SteamTurbine.inlet_steam_pressure_psig", "SteamTurbine.inlet_steam_temperature_degF", "SteamTurbine.installed_cost_per_kw",
+      "SteamTurbine.isentropic_efficiency", "SteamTurbine.macrs_bonus_fraction", "SteamTurbine.macrs_option_years",
+      "SteamTurbine.net_to_gross_electric_ratio", "SteamTurbine.om_cost_per_kwh", "SteamTurbine.outlet_steam_pressure_psig",
+      "SteamTurbine.size_class", "SteamTurbine.thermal_produced_to_thermal_consumed_ratio"
+    ]
+  },
+  {
+    "id": "thermal-storage-turbine-explicit",
+    "expect_worker_echo": true,
+    "inputs": {
+      "HotThermalStorage": {
+        "can_serve_dhw": false, "can_serve_process_heat": true, "can_serve_space_heating": false,
+        "cool_water_temp_degF": 145, "hot_water_temp_degF": 190, "installed_cost_per_gal": 2.5,
+        "internal_efficiency_fraction": 0.98, "macrs_itc_reduction": 0.1, "min_gal": 100, "max_gal": 500,
+        "om_cost_per_gal": 0.1, "soc_init_fraction": 0.6, "soc_min_fraction": 0.2,
+        "thermal_decay_rate_fraction": 0.001, "total_rebate_per_kwh": 1, "macrs_bonus_fraction": 0.2,
+        "macrs_option_years": 5, "total_itc_fraction": 0.1
+      },
+      "ColdThermalStorage": {
+        "cool_water_temp_degF": 42, "hot_water_temp_degF": 58, "installed_cost_per_gal": 2.5,
+        "internal_efficiency_fraction": 0.98, "macrs_itc_reduction": 0.1, "min_gal": 100, "max_gal": 500,
+        "om_cost_per_gal": 0.1, "soc_init_fraction": 0.6, "soc_min_fraction": 0.2,
+        "thermal_decay_rate_fraction": 0.001, "total_rebate_per_kwh": 1, "macrs_bonus_fraction": 0.2,
+        "macrs_option_years": 5, "total_itc_fraction": 0.1
+      },
+      "HighTempThermalStorage": {
+        "can_serve_dhw": true, "can_serve_process_heat": false, "can_serve_space_heating": true,
+        "cool_temp_degF": 560, "hot_temp_degF": 1100, "installed_cost_per_kwh": 90,
+        "internal_efficiency_fraction": 0.98, "macrs_itc_reduction": 0.1, "min_kwh": 100, "max_kwh": 500,
+        "num_charge_hours": 5, "num_discharge_hours": 6, "om_cost_per_kwh": 0.1, "one_direction_flow": true,
+        "soc_init_fraction": 0.6, "soc_min_fraction": 0.2, "supply_turbine_only": true,
+        "thermal_decay_rate_fraction": 0.001, "total_rebate_per_kwh": 1, "macrs_bonus_fraction": 0.2,
+        "macrs_option_years": 5, "total_itc_fraction": 0.1
+      },
+      "SteamTurbine": {
+        "can_curtail": true, "can_export_beyond_nem_limit": true, "can_net_meter": true,
+        "can_serve_dhw": false, "can_serve_process_heat": false, "can_serve_space_heating": false,
+        "can_wholesale": true, "inlet_steam_superheat_degF": 50, "is_condensing": true,
+        "min_kw": 20, "max_kw": 500, "om_cost_per_kw": 12, "outlet_steam_min_vapor_fraction": 0.9,
+        "electric_produced_to_thermal_consumed_ratio": 0.15, "gearbox_generator_efficiency": 0.9,
+        "inlet_steam_pressure_psig": 150, "inlet_steam_temperature_degF": 430, "installed_cost_per_kw": 1200,
+        "isentropic_efficiency": 0.7, "macrs_bonus_fraction": 0.2, "macrs_option_years": 5,
+        "net_to_gross_electric_ratio": 0.9, "om_cost_per_kwh": 0.02, "outlet_steam_pressure_psig": 5,
+        "size_class": 2, "thermal_produced_to_thermal_consumed_ratio": 0.6
+      }
+    }
+  }
+]

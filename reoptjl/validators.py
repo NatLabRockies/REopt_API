@@ -7,10 +7,27 @@ from reoptjl.models import MAX_BIG_NUMBER, APIMeta, ExistingBoilerInputs, UserPr
     AbsorptionChillerInputs, BoilerInputs, SteamTurbineInputs, GHPInputs, ProcessHeatLoadInputs, ElectricHeaterInputs, ASHPSpaceHeaterInputs, \
     ASHPWaterHeaterInputs, HighTempThermalStorageInputs
 from django.core.exceptions import ValidationError
+from ghpghx.models import GHPGHXInputs
 from pyproj import Proj
 from typing import Tuple
 
 log = logging.getLogger(__name__)
+
+
+def validate_nested_ghpghx_inputs(raw_inputs: dict) -> list[str]:
+    errors = []
+    ghp = raw_inputs.get("GHP")
+    if (ghp is not None
+            and ghp.get("ghpghx_inputs") not in [None, []]
+            and ghp.get("ghpghx_response_uuids") in [None, []]):
+        for inputs in ghp["ghpghx_inputs"]:
+            model = GHPGHXInputs(**inputs)
+            try:
+                model.clean_fields()
+            except ValidationError as error:
+                errors.extend(f"{field}: {message} " for field, messages in error.message_dict.items()
+                              for message in messages)
+    return errors
 
 
 def scrub_fields(obj: BaseModel, raw_fields: dict):
@@ -454,18 +471,30 @@ class InputValidator(object):
                 if self.models["ElectricUtility"].__getattribute__("cambium_levelization_years") == None:
                     self.models["ElectricUtility"].cambium_levelization_years = self.models["Financial"].analysis_years
         
+        def assign_ref_buildings_from_electric_load(self, load_to_assign):
+            if self.models["ElectricLoad"].doe_reference_name != "":
+                self.models[load_to_assign].__setattr__("doe_reference_name", self.models["ElectricLoad"].__getattribute__("doe_reference_name"))
+            elif len(self.models["ElectricLoad"].blended_doe_reference_names) > 0:
+                self.models[load_to_assign].__setattr__("blended_doe_reference_names", self.models["ElectricLoad"].__getattribute__("blended_doe_reference_names"))
+                self.models[load_to_assign].__setattr__("blended_doe_reference_percents", self.models["ElectricLoad"].__getattribute__("blended_doe_reference_percents"))
+            else:
+                self.add_validation_error(load_to_assign, "doe_reference_name",
+                                            f"Must provide DOE commercial reference building profiles either under {load_to_assign} or ElectricLoad")
+
         """
         CoolingLoad
         """
         if "CoolingLoad" in self.models.keys():
-
-            if len(self.models["CoolingLoad"].thermal_loads_ton) > 0:
+            cooling_load = self.models["CoolingLoad"]
+            if cooling_load.thermal_loads_ton:
                 self.clean_time_series("CoolingLoad", "thermal_loads_ton")
-            elif len(self.models["CoolingLoad"].per_time_step_fractions_of_electric_load) > 0:
+            elif cooling_load.per_time_step_fractions_of_electric_load:
                 self.clean_time_series("CoolingLoad", "per_time_step_fractions_of_electric_load")
-            else:  # Using DOE commercial reference buildings
-                if self.models["CoolingLoad"].doe_reference_name == None and not self.models["CoolingLoad"].blended_doe_reference_names:
-                    assign_ref_buildings_from_electric_load(self, "CoolingLoad")                
+            elif (cooling_load.annual_fraction_of_electric_load is None
+                  and not cooling_load.monthly_fractions_of_electric_load
+                  and not cooling_load.doe_reference_name
+                  and not cooling_load.blended_doe_reference_names):
+                assign_ref_buildings_from_electric_load(self, "CoolingLoad")
             
         """
         ExistingBoiler
@@ -568,16 +597,6 @@ class InputValidator(object):
                 if self.models["SpaceHeatingLoad"].doe_reference_name == None and not self.models["SpaceHeatingLoad"].blended_doe_reference_names:
                     assign_ref_buildings_from_electric_load(self, "SpaceHeatingLoad")
         
-        def assign_ref_buildings_from_electric_load(self, load_to_assign):
-            if self.models["ElectricLoad"].doe_reference_name != "":
-                self.models[load_to_assign].__setattr__("doe_reference_name", self.models["ElectricLoad"].__getattribute__("doe_reference_name"))
-            elif len(self.models["ElectricLoad"].blended_doe_reference_names) > 0:
-                self.models[load_to_assign].__setattr__("blended_doe_reference_names", self.models["ElectricLoad"].__getattribute__("blended_doe_reference_names"))
-                self.models[load_to_assign].__setattr__("blended_doe_reference_percents", self.models["ElectricLoad"].__getattribute__("blended_doe_reference_percents"))
-            else:
-                self.add_validation_error(load_to_assign, "doe_reference_name",
-                                        f"Must provide DOE commercial reference building profiles either under {load_to_assign} or ElectricLoad")
-
         """
         ProcessHeatLaod
         """

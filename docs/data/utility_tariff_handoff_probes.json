@@ -1,0 +1,147 @@
+[
+  {
+    "id": "utility-tariff-defaults",
+    "inputs": {},
+    "expected": {
+      "ElectricUtility.allow_simultaneous_export_import": true, "ElectricUtility.cambium_cef_metric": "cef_load",
+      "ElectricUtility.cambium_co2_metric": "lrmer_co2e", "ElectricUtility.cambium_grid_level": "enduse",
+      "ElectricUtility.cambium_location_type": "GEA Regions 2023", "ElectricUtility.cambium_scenario": "Mid-case",
+      "ElectricUtility.cambium_start_year": 2025, "ElectricUtility.co2_from_avert": false,
+      "ElectricUtility.interconnection_limit_kw": 1000000000, "ElectricUtility.net_metering_limit_kw": 0,
+      "ElectricUtility.emissions_factor_NOx_decrease_fraction": 0.0459, "ElectricUtility.emissions_factor_PM25_decrease_fraction": 0.0459,
+      "ElectricUtility.emissions_factor_SO2_decrease_fraction": 0.0459,
+      "ElectricTariff.blended_annual_energy_rate": 0.12, "ElectricTariff.blended_annual_demand_rate": 1,
+      "ElectricTariff.add_monthly_rates_to_urdb_rate": false, "ElectricTariff.add_tou_energy_rates_to_urdb_rate": false
+    },
+    "absent": [
+      "ElectricUtility.avert_emissions_region", "ElectricUtility.cambium_levelization_years", "ElectricUtility.emissions_factor_CO2_decrease_fraction",
+      "ElectricUtility.emissions_factor_series_lb_CO2_per_kwh", "ElectricUtility.emissions_factor_series_lb_NOx_per_kwh",
+      "ElectricUtility.emissions_factor_series_lb_PM25_per_kwh", "ElectricUtility.emissions_factor_series_lb_SO2_per_kwh",
+      "ElectricUtility.outage_durations", "ElectricUtility.outage_end_time_step", "ElectricUtility.outage_probabilities",
+      "ElectricUtility.outage_start_time_step", "ElectricUtility.outage_start_time_steps", "ElectricUtility.renewable_energy_fraction_series",
+      "ElectricTariff.coincident_peak_load_active_time_steps", "ElectricTariff.coincident_peak_load_charge_per_kw",
+      "ElectricTariff.export_rate_beyond_net_metering_limit", "ElectricTariff.monthly_demand_rates", "ElectricTariff.monthly_energy_rates",
+      "ElectricTariff.tou_energy_rates_per_kwh", "ElectricTariff.urdb_metadata", "ElectricTariff.wholesale_rate"
+    ]
+  },
+  {
+    "id": "utility-tariff-explicit",
+    "expect_worker_echo": true,
+    "inputs": {
+      "ElectricUtility": {
+        "allow_simultaneous_export_import": false, "avert_emissions_region": "West", "cambium_cef_metric": "cef_gen",
+        "cambium_co2_metric": "srmer_co2e", "cambium_grid_level": "busbar", "cambium_location_type": "GEA Regions 2023",
+        "cambium_scenario": "Mid-case", "cambium_start_year": 2030, "co2_from_avert": true,
+        "emissions_factor_CO2_decrease_fraction": 0.02, "emissions_factor_NOx_decrease_fraction": 0.02,
+        "emissions_factor_PM25_decrease_fraction": 0.02, "emissions_factor_SO2_decrease_fraction": 0.02,
+        "interconnection_limit_kw": 500, "net_metering_limit_kw": 250,
+        "emissions_factor_series_lb_CO2_per_kwh": [0.8], "emissions_factor_series_lb_NOx_per_kwh": [0.002],
+        "emissions_factor_series_lb_PM25_per_kwh": [0.001], "emissions_factor_series_lb_SO2_per_kwh": [0.003],
+        "renewable_energy_fraction_series": {"repeat": [0.25, 0.35], "count": 4380}
+      },
+      "ElectricTariff": {
+        "blended_annual_energy_rate": 0.15, "blended_annual_demand_rate": 2,
+        "add_monthly_rates_to_urdb_rate": true, "add_tou_energy_rates_to_urdb_rate": true,
+        "coincident_peak_load_active_time_steps": [[100, 101], [200]], "coincident_peak_load_charge_per_kw": [10, 12],
+        "export_rate_beyond_net_metering_limit": 0.03, "wholesale_rate": 0.05, "urdb_metadata": {"label": "docs-fixture"}
+      }
+    }
+  },
+  {
+    "id": "utility-outage-uniform",
+    "inputs": {"Financial": {"analysis_years": 30}, "ElectricUtility": {"outage_start_time_steps": [100, 200], "outage_durations": [8, 24]}},
+    "expected": {
+      "ElectricUtility.outage_start_time_steps": [100, 200], "ElectricUtility.outage_durations": [8, 24],
+      "ElectricUtility.outage_probabilities": [0.5, 0.5], "ElectricUtility.cambium_levelization_years": 30
+    }
+  },
+  {
+    "id": "utility-outage-explicit",
+    "inputs": {"ElectricUtility": {"outage_start_time_steps": [100], "outage_durations": [8, 24],
+                                  "outage_probabilities": [0.2, 0.8], "cambium_levelization_years": 22}},
+    "expect_worker_echo": true
+  },
+  {
+    "id": "utility-outage-probabilities-sum",
+    "inputs": {"ElectricUtility": {"outage_durations": [8, 24], "outage_probabilities": [0.2, 0.7]}},
+    "stage": "clean", "error": ["ElectricUtility", "outage_probabilities", "must have a sum of 1.0"]
+  },
+  {
+    "id": "utility-outage-probabilities-require-durations",
+    "inputs": {"ElectricUtility": {"outage_probabilities": [1]}},
+    "stage": "clean", "error": ["ElectricUtility", "missing required inputs", "outage_durations is required"]
+  },
+  {
+    "id": "utility-deterministic-outage",
+    "inputs": {"ElectricUtility": {"outage_start_time_step": 100, "outage_end_time_step": 120}},
+    "expect_worker_echo": true
+  },
+  {
+    "id": "utility-deterministic-requires-outage-end",
+    "inputs": {"ElectricUtility": {"outage_start_time_step": 100}},
+    "stage": "clean", "error": ["ElectricUtility", "outage_end_time_step", "no outage_end_time_step"]
+  },
+  {
+    "id": "utility-deterministic-requires-outage-start",
+    "inputs": {"ElectricUtility": {"outage_end_time_step": 120}},
+    "stage": "clean", "error": ["ElectricUtility", "outage_start_time_step", "no outage_start_time_step"]
+  },
+  {
+    "id": "utility-co2-avert-default",
+    "inputs": {"ElectricUtility": {"co2_from_avert": true}},
+    "expected": {"ElectricUtility.emissions_factor_CO2_decrease_fraction": 0.0459}
+  },
+  {
+    "id": "utility-co2-series-default",
+    "inputs": {"ElectricUtility": {"emissions_factor_series_lb_CO2_per_kwh": [0.8]}},
+    "expected": {"ElectricUtility.emissions_factor_CO2_decrease_fraction": 0.0459}
+  },
+  {
+    "id": "utility-emissions-resampled",
+    "inputs": {"Settings": {"time_steps_per_hour": 2}, "ElectricUtility": {
+      "emissions_factor_series_lb_CO2_per_kwh": {"repeat": [0.5, 0.8], "count": 4380},
+      "emissions_factor_series_lb_NOx_per_kwh": {"repeat": [0.002, 0.003], "count": 4380},
+      "emissions_factor_series_lb_PM25_per_kwh": {"repeat": [0.001, 0.002], "count": 4380},
+      "emissions_factor_series_lb_SO2_per_kwh": {"repeat": [0.003, 0.004], "count": 4380}
+    }},
+    "expected": {
+      "ElectricUtility.emissions_factor_series_lb_CO2_per_kwh": {"repeat": [0.5, 0.5, 0.8, 0.8], "count": 4380},
+      "ElectricUtility.emissions_factor_series_lb_NOx_per_kwh": {"repeat": [0.002, 0.002, 0.003, 0.003], "count": 4380},
+      "ElectricUtility.emissions_factor_series_lb_PM25_per_kwh": {"repeat": [0.001, 0.001, 0.002, 0.002], "count": 4380},
+      "ElectricUtility.emissions_factor_series_lb_SO2_per_kwh": {"repeat": [0.003, 0.003, 0.004, 0.004], "count": 4380}
+    }
+  },
+  {
+    "id": "tariff-alternative-monthly",
+    "inputs": {"ElectricTariff": {"monthly_demand_rates": {"repeat": [2], "count": 12}, "monthly_energy_rates": {"repeat": [0.1], "count": 12}}},
+    "expected": {
+      "ElectricTariff.monthly_demand_rates": {"repeat": [2], "count": 12},
+      "ElectricTariff.monthly_energy_rates": {"repeat": [0.1], "count": 12}
+    },
+    "absent": ["ElectricTariff.blended_annual_energy_rate", "ElectricTariff.blended_annual_demand_rate"]
+  },
+  {
+    "id": "tariff-missing-complete-alternative",
+    "inputs": {"ElectricTariff": {"blended_annual_energy_rate": 0.12}},
+    "stage": "clean", "error": ["ElectricTariff", "required inputs", "Must provide at least one set"]
+  },
+  {
+    "id": "tariff-tou-and-export-hourly",
+    "inputs": {"Settings": {"time_steps_per_hour": 2}, "ElectricTariff": {
+      "tou_energy_rates_per_kwh": {"repeat": [0.1, 0.2], "count": 4380},
+      "wholesale_rate": {"repeat": [0.04, 0.06], "count": 4380},
+      "export_rate_beyond_net_metering_limit": {"repeat": [0.03, 0.07], "count": 4380}
+    }},
+    "expected": {
+      "ElectricTariff.tou_energy_rates_per_kwh": {"repeat": [0.1, 0.1, 0.2, 0.2], "count": 4380},
+      "ElectricTariff.wholesale_rate": {"repeat": [0.04, 0.04, 0.06, 0.06], "count": 4380},
+      "ElectricTariff.export_rate_beyond_net_metering_limit": {"repeat": [0.03, 0.03, 0.07, 0.07], "count": 4380}
+    }
+  },
+  {
+    "id": "tariff-coincident-peak-mismatch",
+    "inputs": {"ElectricTariff": {"blended_annual_energy_rate": 0.1, "blended_annual_demand_rate": 2,
+                                 "coincident_peak_load_active_time_steps": [[100]], "coincident_peak_load_charge_per_kw": [10, 12]}},
+    "stage": "clean", "error": ["ElectricTariff", "coincident peak", "must match the number of timestep sets"]
+  }
+]

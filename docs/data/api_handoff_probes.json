@@ -1,0 +1,434 @@
+[
+  {
+    "id": "wind-commercial-handoff",
+    "inputs": {"Wind": {"size_class": "commercial", "max_kw": 0}},
+    "expected": {"Wind.size_class": "commercial", "Wind.installed_cost_per_kw": 6782.0}
+  },
+  {
+    "id": "wind-omitted-handoff",
+    "inputs": {"Wind": {"max_kw": 0}},
+    "expected": {"Wind.max_kw": 0},
+    "absent": ["Wind.installed_cost_per_kw", "Wind.size_class"]
+  },
+  {
+    "id": "financial-omitted-handoff",
+    "inputs": {"Financial": {}},
+    "expected": {"Financial.analysis_years": 25},
+    "absent": ["Financial.offtaker_discount_rate_fraction"]
+  },
+  {
+    "id": "financial-explicit-handoff",
+    "inputs": {"Financial": {"offtaker_discount_rate_fraction": 0.07}},
+    "expected": {"Financial.offtaker_discount_rate_fraction": 0.07}
+  },
+  {
+    "id": "chp-scalar-handoff",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": 7, "fuel2_cost_per_mmbtu": 9, "fuel2_switch_start_year": 5}},
+    "expected": {"CHP.fuel_cost_per_mmbtu": 7, "CHP.fuel2_cost_per_mmbtu": 9, "CHP.fuel2_type": "natural_gas"}
+  },
+  {
+    "id": "chp-monthly-handoff",
+    "inputs": {"CHP": {"fuel_cost_per_mmbtu": [7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8]}},
+    "expected": {"CHP.fuel_cost_per_mmbtu": [7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8]},
+    "absent": ["CHP.fuel2_type", "CHP.fuel2_cost_per_mmbtu"]
+  },
+  {
+    "id": "generator-explicit-handoff",
+    "inputs": {"Generator": {"installed_cost_per_kw": 0, "sells_energy_back_to_grid": true}},
+    "expected": {"Generator.installed_cost_per_kw": 0, "Generator.sells_energy_back_to_grid": true}
+  },
+  {
+    "id": "pv-export-shape-handoff",
+    "inputs": {"PV": [{"name": "one", "array_type": 1}]},
+    "expected": {"PV.name": "one", "PV.tilt": 20}
+  },
+  {
+    "id": "settings-job-controls-handoff",
+    "inputs": {"Settings": {"timeout_seconds": 300, "optimality_tolerance": 0.01, "run_bau": false}},
+    "expected": {"Settings.timeout_seconds": 300, "Settings.optimality_tolerance": 0.01, "Settings.run_bau": false}
+  },
+  {
+    "id": "settings-defaults-handoff",
+    "inputs": {},
+    "expected": {
+      "Settings.timeout_seconds": 600, "Settings.time_steps_per_hour": 1, "Settings.optimality_tolerance": 0.001,
+      "Settings.add_soc_incentive": true, "Settings.run_bau": true, "Settings.include_climate_in_objective": false,
+      "Settings.include_health_in_objective": false, "Settings.off_grid_flag": false, "Settings.solver_name": "HiGHS"
+    }
+  },
+  {
+    "id": "settings-explicit-handoff",
+    "inputs": {"Settings": {
+      "timeout_seconds": 300, "time_steps_per_hour": 2, "optimality_tolerance": 0.01, "add_soc_incentive": false,
+      "run_bau": false, "include_climate_in_objective": true, "include_health_in_objective": true, "solver_name": "SCIP"
+    }},
+    "expected": {
+      "Settings.timeout_seconds": 300, "Settings.time_steps_per_hour": 2, "Settings.optimality_tolerance": 0.01,
+      "Settings.add_soc_incentive": false, "Settings.run_bau": false, "Settings.include_climate_in_objective": true,
+      "Settings.include_health_in_objective": true, "Settings.solver_name": "SCIP"
+    }
+  },
+  {
+    "id": "settings-off-grid-override-handoff",
+    "inputs": {"Settings": {"off_grid_flag": true, "run_bau": true}},
+    "expected": {"Settings.off_grid_flag": true, "Settings.run_bau": false}
+  },
+  {
+    "id": "settings-off-grid-default-handoff",
+    "inputs": {"Settings": {"off_grid_flag": true}},
+    "expected": {"Settings.run_bau": false}
+  },
+  {
+    "id": "settings-null-bau-handoff",
+    "inputs": {"Settings": {"run_bau": null}},
+    "expected": {},
+    "absent": ["Settings.run_bau"]
+  },
+  {
+    "id": "generator-grid-defaults-handoff",
+    "inputs": {"Financial": {"analysis_years": 30}, "Generator": {}},
+    "expected": {
+      "Generator.om_cost_per_kw": 20, "Generator.min_turn_down_fraction": 0,
+      "Generator.replacement_year": 30, "Generator.replace_cost_per_kw": 0
+    }
+  },
+  {
+    "id": "generator-off-grid-defaults-handoff",
+    "inputs": {"Settings": {"off_grid_flag": true}, "Generator": {"installed_cost_per_kw": 900}},
+    "expected": {
+      "Generator.om_cost_per_kw": 10, "Generator.min_turn_down_fraction": 0.15,
+      "Generator.replacement_year": 10, "Generator.replace_cost_per_kw": 900
+    }
+  },
+  {
+    "id": "generator-explicit-operating-handoff",
+    "inputs": {"Settings": {"off_grid_flag": true}, "Generator": {
+      "om_cost_per_kw": 0, "min_turn_down_fraction": 0.25, "replacement_year": 7, "replace_cost_per_kw": 321
+    }},
+    "expected": {
+      "Generator.om_cost_per_kw": 0, "Generator.min_turn_down_fraction": 0.25,
+      "Generator.replacement_year": 7, "Generator.replace_cost_per_kw": 321
+    }
+  },
+  {
+    "id": "renewables-grid-defaults",
+    "inputs": {"PV": {"max_kw": 0}, "Wind": {"max_kw": 0}},
+    "expected": {
+      "PV.array_type": 1, "PV.tilt": 20, "PV.azimuth": 180, "PV.operating_reserve_required_fraction": 0,
+      "PV.can_net_meter": true, "PV.can_wholesale": true, "PV.can_export_beyond_nem_limit": true, "PV.can_curtail": true,
+      "Wind.operating_reserve_required_fraction": 0, "Wind.can_net_meter": true, "Wind.can_wholesale": true,
+      "Wind.can_export_beyond_nem_limit": true, "Wind.can_curtail": true
+    }
+  },
+  {
+    "id": "renewables-off-grid-defaults",
+    "inputs": {"Settings": {"off_grid_flag": true}, "PV": {"max_kw": 0}, "Wind": {"max_kw": 0}},
+    "expected": {
+      "PV.operating_reserve_required_fraction": 0.25, "PV.can_net_meter": false, "PV.can_wholesale": false,
+      "PV.can_export_beyond_nem_limit": false, "Wind.operating_reserve_required_fraction": 0.5,
+      "Wind.can_net_meter": false, "Wind.can_wholesale": false, "Wind.can_export_beyond_nem_limit": false
+    }
+  },
+  {
+    "id": "renewables-grid-explicit",
+    "inputs": {
+      "PV": {"max_kw": 0, "array_type": 2, "tilt": 12, "azimuth": 90, "operating_reserve_required_fraction": 0.4,
+             "can_net_meter": false, "can_wholesale": false, "can_export_beyond_nem_limit": false, "can_curtail": false},
+      "Wind": {"max_kw": 0, "operating_reserve_required_fraction": 0.4,
+               "can_net_meter": false, "can_wholesale": false, "can_export_beyond_nem_limit": false, "can_curtail": false}
+    },
+    "expected": {
+      "PV.array_type": 2, "PV.tilt": 12, "PV.azimuth": 90, "PV.operating_reserve_required_fraction": 0,
+      "PV.can_net_meter": false, "PV.can_wholesale": false, "PV.can_export_beyond_nem_limit": false, "PV.can_curtail": false,
+      "Wind.operating_reserve_required_fraction": 0, "Wind.can_net_meter": false, "Wind.can_wholesale": false,
+      "Wind.can_export_beyond_nem_limit": false, "Wind.can_curtail": false
+    }
+  },
+  {
+    "id": "renewables-off-grid-explicit",
+    "inputs": {
+      "Settings": {"off_grid_flag": true},
+      "PV": {"max_kw": 0, "operating_reserve_required_fraction": 0.4,
+             "can_net_meter": true, "can_wholesale": true, "can_export_beyond_nem_limit": true},
+      "Wind": {"max_kw": 0, "operating_reserve_required_fraction": 0.4,
+               "can_net_meter": true, "can_wholesale": true, "can_export_beyond_nem_limit": true}
+    },
+    "expected": {
+      "PV.operating_reserve_required_fraction": 0.4, "PV.can_net_meter": false, "PV.can_wholesale": false,
+      "PV.can_export_beyond_nem_limit": false, "Wind.operating_reserve_required_fraction": 0.4,
+      "Wind.can_net_meter": false, "Wind.can_wholesale": false, "Wind.can_export_beyond_nem_limit": false
+    }
+  },
+  {
+    "id": "pv-fixed-ground-south",
+    "inputs": {"Site": {"latitude": -34.58, "longitude": -118.12}, "PV": {"max_kw": 0, "array_type": 0}},
+    "expected": {"PV.tilt": 20, "PV.azimuth": 0}
+  },
+  {
+    "id": "pv-fixed-rooftop-equator",
+    "inputs": {"Site": {"latitude": 0, "longitude": -118.12}, "PV": {"max_kw": 0, "array_type": 1}},
+    "expected": {"PV.tilt": 20, "PV.azimuth": 180}
+  },
+  {
+    "id": "pv-one-axis-default-tilt",
+    "inputs": {"PV": {"max_kw": 0, "array_type": 2}},
+    "expected": {"PV.tilt": 0}
+  },
+  {
+    "id": "pv-backtracking-default-tilt",
+    "inputs": {"PV": {"max_kw": 0, "array_type": 3}},
+    "expected": {"PV.tilt": 0}
+  },
+  {
+    "id": "pv-two-axis-default-tilt",
+    "inputs": {"PV": {"max_kw": 0, "array_type": 4}},
+    "expected": {"PV.tilt": 0}
+  },
+  {
+    "id": "storage-load-grid-defaults",
+    "inputs": {"ElectricStorage": {}},
+    "expected": {
+      "ElectricStorage.soc_init_fraction": 0.5, "ElectricStorage.soc_min_fraction": 0.2,
+      "ElectricStorage.can_grid_charge": true, "ElectricStorage.dispatch_strategy": "optimized",
+      "ElectricLoad.critical_load_fraction": 0.5, "ElectricLoad.operating_reserve_required_fraction": 0,
+      "ElectricLoad.min_load_met_annual_fraction": 1, "ElectricLoad.loads_kw_is_net": true,
+      "ElectricLoad.critical_loads_kw_is_net": false
+    },
+    "absent": ["ElectricStorage.installed_cost_per_kw", "ElectricStorage.installed_cost_per_kwh", "ElectricStorage.installed_cost_constant"]
+  },
+  {
+    "id": "storage-load-off-grid-defaults",
+    "inputs": {"Settings": {"off_grid_flag": true}, "ElectricStorage": {}},
+    "expected": {
+      "ElectricStorage.soc_init_fraction": 1, "ElectricStorage.soc_min_fraction": 0.2,
+      "ElectricStorage.can_grid_charge": false,
+      "ElectricLoad.critical_load_fraction": 1, "ElectricLoad.operating_reserve_required_fraction": 0.1,
+      "ElectricLoad.min_load_met_annual_fraction": 0.99999
+    }
+  },
+  {
+    "id": "storage-backup-default-soc",
+    "inputs": {"ElectricStorage": {"dispatch_strategy": "backup"}},
+    "expected": {"ElectricStorage.dispatch_strategy": "backup", "ElectricStorage.soc_min_fraction": 0.8}
+  },
+  {
+    "id": "storage-load-grid-explicit",
+    "inputs": {
+      "ElectricStorage": {"soc_init_fraction": 0.7, "can_grid_charge": false, "installed_cost_per_kw": 450,
+                          "installed_cost_per_kwh": 300, "installed_cost_constant": 0},
+      "ElectricLoad": {"critical_load_fraction": 0.4, "operating_reserve_required_fraction": 0.3,
+                       "min_load_met_annual_fraction": 0.9, "loads_kw_is_net": false, "critical_loads_kw_is_net": true}
+    },
+    "expected": {
+      "ElectricStorage.soc_init_fraction": 0.7, "ElectricStorage.can_grid_charge": false,
+      "ElectricStorage.installed_cost_per_kw": 450, "ElectricStorage.installed_cost_per_kwh": 300,
+      "ElectricStorage.installed_cost_constant": 0, "ElectricLoad.critical_load_fraction": 0.4,
+      "ElectricLoad.operating_reserve_required_fraction": 0, "ElectricLoad.min_load_met_annual_fraction": 1,
+      "ElectricLoad.loads_kw_is_net": false, "ElectricLoad.critical_loads_kw_is_net": true
+    }
+  },
+  {
+    "id": "storage-load-off-grid-explicit",
+    "inputs": {
+      "Settings": {"off_grid_flag": true},
+      "ElectricStorage": {"soc_init_fraction": 0.7, "soc_min_fraction": 0.3, "can_grid_charge": true},
+      "ElectricLoad": {"critical_load_fraction": 0.4, "operating_reserve_required_fraction": 0.3,
+                       "min_load_met_annual_fraction": 0.9}
+    },
+    "expected": {
+      "ElectricStorage.soc_init_fraction": 0.7, "ElectricStorage.soc_min_fraction": 0.3,
+      "ElectricStorage.can_grid_charge": true, "ElectricLoad.critical_load_fraction": 1,
+      "ElectricLoad.operating_reserve_required_fraction": 0.3, "ElectricLoad.min_load_met_annual_fraction": 0.9
+    }
+  },
+  {
+    "id": "site-financial-omitted",
+    "inputs": {},
+    "expected": {
+      "Site.sector": "commercial/industrial", "Site.include_grid_renewable_fraction_in_RE_constraints": false,
+      "Site.include_exported_elec_emissions_in_total": true, "Site.include_exported_renewable_electricity_in_total": true,
+      "Financial.analysis_years": 25, "Financial.value_of_lost_load_per_kwh": 0,
+      "Financial.microgrid_upgrade_cost_fraction": 0, "Financial.offgrid_other_capital_costs": 0,
+      "Financial.offgrid_other_annual_costs": 0
+    },
+    "absent": ["Site.federal_sector_state", "Site.federal_procurement_type", "Site.min_resil_time_steps",
+               "Financial.third_party_ownership", "Financial.owner_tax_rate_fraction", "Financial.owner_discount_rate_fraction"]
+  },
+  {
+    "id": "site-financial-federal-explicit",
+    "inputs": {
+      "Site": {"latitude": 39.74, "longitude": -104.99, "sector": "federal", "federal_sector_state": "CO",
+               "federal_procurement_type": "fedowned_dirpurch", "include_grid_renewable_fraction_in_RE_constraints": true,
+               "include_exported_elec_emissions_in_total": false, "include_exported_renewable_electricity_in_total": false},
+      "Financial": {"analysis_years": 30, "value_of_lost_load_per_kwh": 15, "microgrid_upgrade_cost_fraction": 0.15,
+                    "third_party_ownership": true, "owner_tax_rate_fraction": 0.25, "owner_discount_rate_fraction": 0.05}
+    },
+    "expected": {
+      "Site.sector": "federal", "Site.federal_sector_state": "CO", "Site.federal_procurement_type": "fedowned_dirpurch",
+      "Site.include_grid_renewable_fraction_in_RE_constraints": true, "Site.include_exported_elec_emissions_in_total": false,
+      "Site.include_exported_renewable_electricity_in_total": false, "Financial.analysis_years": 30,
+      "Financial.value_of_lost_load_per_kwh": 15, "Financial.microgrid_upgrade_cost_fraction": 0.15,
+      "Financial.third_party_ownership": true, "Financial.owner_tax_rate_fraction": 0.25,
+      "Financial.owner_discount_rate_fraction": 0.05
+    }
+  },
+  {
+    "id": "site-federal-state-required",
+    "inputs": {"Site": {"latitude": 39.74, "longitude": -104.99, "sector": "federal", "federal_procurement_type": "fedowned_dirpurch"}},
+    "stage": "clean", "error": ["Site", "required inputs", "must provide federal_sector_state"]
+  },
+  {
+    "id": "site-federal-procurement-required",
+    "inputs": {"Site": {"latitude": 39.74, "longitude": -104.99, "sector": "federal", "federal_sector_state": "CO"}},
+    "stage": "clean", "error": ["Site", "required inputs", "must provide federal_procurement_type"]
+  },
+  {
+    "id": "financial-single-owner-rates",
+    "inputs": {"Financial": {"third_party_ownership": false, "offtaker_discount_rate_fraction": 0.07,
+                            "offtaker_tax_rate_fraction": 0.24, "owner_discount_rate_fraction": 0.05,
+                            "owner_tax_rate_fraction": 0.25}},
+    "expected": {"Financial.third_party_ownership": false, "Financial.owner_discount_rate_fraction": 0.07,
+                 "Financial.owner_tax_rate_fraction": 0.24, "Financial.offtaker_discount_rate_fraction": 0.07,
+                 "Financial.offtaker_tax_rate_fraction": 0.24}
+  },
+  {
+    "id": "financial-third-party-owner-rates-omitted",
+    "inputs": {"Financial": {"third_party_ownership": true, "offtaker_discount_rate_fraction": 0.07, "offtaker_tax_rate_fraction": 0.24}},
+    "expected": {"Financial.third_party_ownership": true},
+    "absent": ["Financial.owner_discount_rate_fraction", "Financial.owner_tax_rate_fraction"]
+  },
+  {
+    "id": "financial-microgrid-null-grid",
+    "inputs": {"Financial": {"microgrid_upgrade_cost_fraction": null}},
+    "expected": {"Financial.microgrid_upgrade_cost_fraction": 0.3}
+  },
+  {
+    "id": "financial-off-grid-costs",
+    "inputs": {"Settings": {"off_grid_flag": true},
+               "Financial": {"microgrid_upgrade_cost_fraction": null, "offgrid_other_capital_costs": 2000, "offgrid_other_annual_costs": 400}},
+    "expected": {"Financial.microgrid_upgrade_cost_fraction": 0, "Financial.offgrid_other_capital_costs": 2000,
+                 "Financial.offgrid_other_annual_costs": 400}
+  },
+  {
+    "id": "site-resilience-from-utility",
+    "inputs": {"ElectricUtility": {"outage_start_time_steps": [100], "outage_durations": [8, 24]}},
+    "expected": {"Site.min_resil_time_steps": 24}
+  },
+  {
+    "id": "site-resilience-supplied",
+    "inputs": {"Site": {"latitude": 39.74, "longitude": -104.99, "min_resil_time_steps": 4},
+               "ElectricUtility": {"outage_start_time_steps": [100], "outage_durations": [8, 24]}},
+    "expected": {"Site.min_resil_time_steps": 4}
+  },
+  {
+    "id": "site-resilience-explicit-zero",
+    "inputs": {"Site": {"latitude": 39.74, "longitude": -104.99, "min_resil_time_steps": 0},
+               "ElectricUtility": {"outage_start_time_steps": [100], "outage_durations": [8, 24]}},
+    "expected": {"Site.min_resil_time_steps": 24}
+  },
+  {
+    "id": "thermal-declarations-omitted",
+    "inputs": {"ExistingBoiler": {"fuel_cost_per_mmbtu": 7}, "Boiler": {"fuel_cost_per_mmbtu": 8},
+               "ExistingChiller": {}, "ElectricHeater": {}},
+    "expected": {
+      "ExistingBoiler.fuel_type": "natural_gas", "ExistingBoiler.production_type": "hot_water", "ExistingBoiler.efficiency": 0.8,
+      "ExistingBoiler.fuel_cost_per_mmbtu": 7, "ExistingBoiler.can_serve_dhw": true, "ExistingBoiler.can_serve_process_heat": true,
+      "ExistingBoiler.can_serve_space_heating": true, "ExistingBoiler.can_supply_steam_turbine": false,
+      "ExistingBoiler.installed_cost_dollars": 0, "ExistingBoiler.installed_cost_per_mmbtu_per_hour": 0,
+      "ExistingBoiler.max_thermal_factor_on_peak_load": 1.25, "ExistingBoiler.retire_in_optimal": false,
+      "ExistingBoiler.fuel_renewable_energy_fraction": 0, "ExistingBoiler.emissions_factor_lb_CO2_per_mmbtu": 117.03,
+      "ExistingBoiler.emissions_factor_lb_NOx_per_mmbtu": 0.09139, "ExistingBoiler.emissions_factor_lb_SO2_per_mmbtu": 0.000578592,
+      "ExistingBoiler.emissions_factor_lb_PM25_per_mmbtu": 0.007328833,
+      "Boiler.fuel_cost_per_mmbtu": 8, "Boiler.fuel_type": "natural_gas", "Boiler.efficiency": 0.8,
+      "Boiler.can_serve_dhw": true, "Boiler.can_serve_process_heat": true, "Boiler.can_serve_space_heating": true,
+      "Boiler.can_supply_steam_turbine": true, "Boiler.installed_cost_per_mmbtu_per_hour": 293000,
+      "Boiler.macrs_bonus_fraction": 0, "Boiler.macrs_option_years": 0, "Boiler.max_mmbtu_per_hour": 10000000,
+      "Boiler.min_mmbtu_per_hour": 0, "Boiler.om_cost_per_mmbtu": 0, "Boiler.om_cost_per_mmbtu_per_hour": 2930,
+      "ExistingChiller.installed_cost_dollars": 0, "ExistingChiller.installed_cost_per_ton": 0,
+      "ExistingChiller.max_thermal_factor_on_peak_load": 1.25, "ExistingChiller.retire_in_optimal": false,
+      "ElectricHeater.can_serve_dhw": true, "ElectricHeater.can_serve_process_heat": true,
+      "ElectricHeater.can_serve_space_heating": true, "ElectricHeater.can_supply_steam_turbine": true,
+      "ElectricHeater.cop": 1, "ElectricHeater.installed_cost_per_mmbtu_per_hour": 154902,
+      "ElectricHeater.macrs_bonus_fraction": 0, "ElectricHeater.macrs_option_years": 0,
+      "ElectricHeater.max_mmbtu_per_hour": 10000000, "ElectricHeater.min_mmbtu_per_hour": 0,
+      "ElectricHeater.om_cost_per_mmbtu_per_hour": 0
+    },
+    "absent": ["ExistingChiller.cop"]
+  },
+  {
+    "id": "thermal-declarations-explicit",
+    "inputs": {
+      "ExistingBoiler": {"fuel_cost_per_mmbtu": [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+        "fuel_type": "propane", "production_type": "steam", "efficiency": 0.85, "can_serve_dhw": false,
+        "can_serve_process_heat": false, "can_serve_space_heating": false, "can_supply_steam_turbine": true,
+        "installed_cost_dollars": 1000, "installed_cost_per_mmbtu_per_hour": 100,
+        "max_thermal_factor_on_peak_load": 1.5, "retire_in_optimal": true, "fuel_renewable_energy_fraction": 0.1,
+        "emissions_factor_lb_CO2_per_mmbtu": 140, "emissions_factor_lb_NOx_per_mmbtu": 0,
+        "emissions_factor_lb_SO2_per_mmbtu": 0.01, "emissions_factor_lb_PM25_per_mmbtu": 0},
+      "Boiler": {"fuel_cost_per_mmbtu": [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+        "fuel_type": "propane", "efficiency": 0.85, "can_serve_dhw": false, "can_serve_process_heat": false,
+        "can_serve_space_heating": false, "can_supply_steam_turbine": false, "installed_cost_per_mmbtu_per_hour": 200000,
+        "macrs_bonus_fraction": 0.2, "macrs_option_years": 5, "max_mmbtu_per_hour": 10, "min_mmbtu_per_hour": 1,
+        "om_cost_per_mmbtu": 1.5, "om_cost_per_mmbtu_per_hour": 2500},
+      "ExistingChiller": {"cop": 3.5, "installed_cost_dollars": 2000, "installed_cost_per_ton": 100,
+        "max_thermal_factor_on_peak_load": 1.5, "retire_in_optimal": true},
+      "ElectricHeater": {"cop": 0.95, "can_serve_dhw": false, "can_serve_process_heat": false,
+        "can_serve_space_heating": false, "can_supply_steam_turbine": false, "installed_cost_per_mmbtu_per_hour": 150000,
+        "macrs_bonus_fraction": 0.2, "macrs_option_years": 5, "max_mmbtu_per_hour": 10, "min_mmbtu_per_hour": 1,
+        "om_cost_per_mmbtu_per_hour": 300}
+    },
+    "expected": {
+      "ExistingBoiler.fuel_cost_per_mmbtu": [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+      "ExistingBoiler.fuel_type": "propane", "ExistingBoiler.production_type": "steam", "ExistingBoiler.efficiency": 0.85,
+      "ExistingBoiler.can_serve_dhw": false, "ExistingBoiler.can_serve_process_heat": false, "ExistingBoiler.can_serve_space_heating": false,
+      "ExistingBoiler.can_supply_steam_turbine": true, "ExistingBoiler.installed_cost_dollars": 1000,
+      "ExistingBoiler.installed_cost_per_mmbtu_per_hour": 100, "ExistingBoiler.max_thermal_factor_on_peak_load": 1.5,
+      "ExistingBoiler.retire_in_optimal": true, "ExistingBoiler.fuel_renewable_energy_fraction": 0.1,
+      "ExistingBoiler.emissions_factor_lb_CO2_per_mmbtu": 140, "ExistingBoiler.emissions_factor_lb_NOx_per_mmbtu": 0,
+      "ExistingBoiler.emissions_factor_lb_SO2_per_mmbtu": 0.01, "ExistingBoiler.emissions_factor_lb_PM25_per_mmbtu": 0,
+      "Boiler.fuel_cost_per_mmbtu": [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7], "Boiler.fuel_type": "propane", "Boiler.efficiency": 0.85,
+      "Boiler.can_serve_dhw": false, "Boiler.can_serve_process_heat": false, "Boiler.can_serve_space_heating": false,
+      "Boiler.can_supply_steam_turbine": false, "Boiler.installed_cost_per_mmbtu_per_hour": 200000,
+      "Boiler.macrs_bonus_fraction": 0.2, "Boiler.macrs_option_years": 5, "Boiler.max_mmbtu_per_hour": 10,
+      "Boiler.min_mmbtu_per_hour": 1, "Boiler.om_cost_per_mmbtu": 1.5, "Boiler.om_cost_per_mmbtu_per_hour": 2500,
+      "ExistingChiller.cop": 3.5, "ExistingChiller.installed_cost_dollars": 2000, "ExistingChiller.installed_cost_per_ton": 100,
+      "ExistingChiller.max_thermal_factor_on_peak_load": 1.5, "ExistingChiller.retire_in_optimal": true,
+      "ElectricHeater.cop": 0.95, "ElectricHeater.can_serve_dhw": false, "ElectricHeater.can_serve_process_heat": false,
+      "ElectricHeater.can_serve_space_heating": false, "ElectricHeater.can_supply_steam_turbine": false,
+      "ElectricHeater.installed_cost_per_mmbtu_per_hour": 150000, "ElectricHeater.macrs_bonus_fraction": 0.2,
+      "ElectricHeater.macrs_option_years": 5, "ElectricHeater.max_mmbtu_per_hour": 10,
+      "ElectricHeater.min_mmbtu_per_hour": 1, "ElectricHeater.om_cost_per_mmbtu_per_hour": 300
+    }
+  },
+  {
+    "id": "existing-boiler-propane-defaults",
+    "inputs": {"ExistingBoiler": {"fuel_type": "propane", "production_type": "steam", "fuel_cost_per_mmbtu": 7}},
+    "expected": {"ExistingBoiler.efficiency": 0.75, "ExistingBoiler.fuel_renewable_energy_fraction": 0,
+      "ExistingBoiler.emissions_factor_lb_CO2_per_mmbtu": 139.16, "ExistingBoiler.emissions_factor_lb_NOx_per_mmbtu": 0.15309,
+      "ExistingBoiler.emissions_factor_lb_SO2_per_mmbtu": 0, "ExistingBoiler.emissions_factor_lb_PM25_per_mmbtu": 0.009906836}
+  },
+  {
+    "id": "existing-boiler-landfill-defaults",
+    "inputs": {"ExistingBoiler": {"fuel_type": "landfill_bio_gas", "fuel_cost_per_mmbtu": 7}},
+    "expected": {"ExistingBoiler.fuel_renewable_energy_fraction": 1,
+      "ExistingBoiler.emissions_factor_lb_CO2_per_mmbtu": 115.38, "ExistingBoiler.emissions_factor_lb_NOx_per_mmbtu": 0.14,
+      "ExistingBoiler.emissions_factor_lb_SO2_per_mmbtu": 0.045, "ExistingBoiler.emissions_factor_lb_PM25_per_mmbtu": 0.02484}
+  },
+  {
+    "id": "existing-boiler-diesel-defaults",
+    "inputs": {"ExistingBoiler": {"fuel_type": "diesel_oil", "fuel_cost_per_mmbtu": 7}},
+    "expected": {"ExistingBoiler.fuel_renewable_energy_fraction": 0,
+      "ExistingBoiler.emissions_factor_lb_CO2_per_mmbtu": 163.61, "ExistingBoiler.emissions_factor_lb_NOx_per_mmbtu": 0.56,
+      "ExistingBoiler.emissions_factor_lb_SO2_per_mmbtu": 0.28897737, "ExistingBoiler.emissions_factor_lb_PM25_per_mmbtu": 0}
+  },
+  {
+    "id": "existing-boiler-fuel-cost-required",
+    "inputs": {"ExistingBoiler": {}},
+    "stage": "clean", "error": ["ExistingBoiler", "required inputs", "Must provide fuel_cost_per_mmbtu"]
+  },
+  {
+    "id": "boiler-fuel-cost-required",
+    "inputs": {"Boiler": {}},
+    "stage": "clean_fields", "error": ["Boiler", "fuel_cost_per_mmbtu", "This field cannot be blank."]
+  }
+]

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "load-cooling-inherits-electric-reference",
+    "replace_electric_load": true,
+    "inputs": {"ElectricLoad": {"doe_reference_name": "Hospital"}, "CoolingLoad": {}},
+    "expected": {"CoolingLoad.doe_reference_name": "Hospital"},
+    "absent": ["CoolingLoad.blended_doe_reference_names", "CoolingLoad.blended_doe_reference_percents"]
+  },
+  {
+    "id": "load-heating-inherits-electric-reference",
+    "replace_electric_load": true,
+    "inputs": {"ElectricLoad": {"doe_reference_name": "Hospital"}, "SpaceHeatingLoad": {}, "DomesticHotWaterLoad": {}},
+    "expected": {"SpaceHeatingLoad.doe_reference_name": "Hospital", "DomesticHotWaterLoad.doe_reference_name": "Hospital"},
+    "absent": ["SpaceHeatingLoad.blended_doe_reference_names", "SpaceHeatingLoad.blended_doe_reference_percents",
+               "DomesticHotWaterLoad.blended_doe_reference_names", "DomesticHotWaterLoad.blended_doe_reference_percents"]
+  },
+  {
+    "id": "load-thermal-inherits-electric-blend",
+    "replace_electric_load": true,
+    "inputs": {
+      "ElectricLoad": {"blended_doe_reference_names": ["Hospital", "LargeHotel"], "blended_doe_reference_percents": [0.4, 0.6]},
+      "CoolingLoad": {}, "SpaceHeatingLoad": {}, "DomesticHotWaterLoad": {}
+    },
+    "expected": {
+      "CoolingLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"], "CoolingLoad.blended_doe_reference_percents": [0.4, 0.6],
+      "SpaceHeatingLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"],
+      "SpaceHeatingLoad.blended_doe_reference_percents": [0.4, 0.6],
+      "DomesticHotWaterLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"],
+      "DomesticHotWaterLoad.blended_doe_reference_percents": [0.4, 0.6]
+    },
+    "absent": ["CoolingLoad.doe_reference_name", "SpaceHeatingLoad.doe_reference_name", "DomesticHotWaterLoad.doe_reference_name"]
+  },
+  {
+    "id": "load-heating-no-electric-reference",
+    "inputs": {"SpaceHeatingLoad": {}},
+    "stage": "cross_clean", "error": ["SpaceHeatingLoad", "doe_reference_name", "Must provide DOE commercial reference"]
+  },
+  {
+    "id": "load-dhw-no-electric-reference",
+    "inputs": {"DomesticHotWaterLoad": {}},
+    "stage": "cross_clean", "error": ["DomesticHotWaterLoad", "doe_reference_name", "Must provide DOE commercial reference"]
+  },
+  {
+    "id": "load-cooling-no-electric-reference",
+    "inputs": {"CoolingLoad": {}},
+    "stage": "cross_clean", "error": ["CoolingLoad", "doe_reference_name", "Must provide DOE commercial reference"]
+  },
+  {
+    "id": "load-cooling-annual-fraction-without-reference",
+    "inputs": {"CoolingLoad": {"annual_fraction_of_electric_load": 0.2}},
+    "expected": {"CoolingLoad.annual_fraction_of_electric_load": 0.2},
+    "absent": ["CoolingLoad.doe_reference_name", "CoolingLoad.blended_doe_reference_names", "CoolingLoad.blended_doe_reference_percents"]
+  },
+  {
+    "id": "load-cooling-monthly-fraction-without-reference",
+    "inputs": {"CoolingLoad": {"monthly_fractions_of_electric_load": {"repeat":[0.2],"count":12}}},
+    "expected": {"CoolingLoad.monthly_fractions_of_electric_load": {"repeat":[0.2],"count":12}},
+    "absent": ["CoolingLoad.doe_reference_name", "CoolingLoad.blended_doe_reference_names", "CoolingLoad.blended_doe_reference_percents"]
+  },
+  {
+    "id": "load-reference-explicit",
+    "replace_electric_load": true,
+    "inputs": {
+      "ElectricLoad": {"doe_reference_name": "Hospital", "year": 2024},
+      "CoolingLoad": {"doe_reference_name": "Hospital"}, "SpaceHeatingLoad": {"doe_reference_name": "Hospital"},
+      "DomesticHotWaterLoad": {"doe_reference_name": "Hospital"}, "ProcessHeatLoad": {}
+    },
+    "expected": {
+      "ElectricLoad.doe_reference_name": "Hospital", "ElectricLoad.year": 2017,
+      "ElectricLoad.normalize_and_scale_load_profile_input": false, "CoolingLoad.doe_reference_name": "Hospital",
+      "SpaceHeatingLoad.doe_reference_name": "Hospital", "DomesticHotWaterLoad.doe_reference_name": "Hospital",
+      "SpaceHeatingLoad.normalize_and_scale_load_profile_input": false,
+      "DomesticHotWaterLoad.normalize_and_scale_load_profile_input": false,
+      "ProcessHeatLoad.normalize_and_scale_load_profile_input": false
+    },
+    "absent": [
+      "ElectricLoad.annual_kwh", "ElectricLoad.blended_doe_reference_names", "ElectricLoad.blended_doe_reference_percents",
+      "ElectricLoad.critical_loads_kw", "ElectricLoad.loads_kw", "ElectricLoad.monthly_peaks_kw", "ElectricLoad.monthly_totals_kwh",
+      "CoolingLoad.annual_fraction_of_electric_load", "CoolingLoad.annual_tonhour", "CoolingLoad.blended_doe_reference_names",
+      "CoolingLoad.blended_doe_reference_percents", "CoolingLoad.monthly_fractions_of_electric_load", "CoolingLoad.monthly_tonhour",
+      "CoolingLoad.per_time_step_fractions_of_electric_load", "CoolingLoad.thermal_loads_ton", "CoolingLoad.year",
+      "SpaceHeatingLoad.annual_mmbtu", "SpaceHeatingLoad.blended_doe_reference_names", "SpaceHeatingLoad.blended_doe_reference_percents",
+      "SpaceHeatingLoad.fuel_loads_mmbtu_per_hour", "SpaceHeatingLoad.monthly_mmbtu", "SpaceHeatingLoad.year",
+      "DomesticHotWaterLoad.annual_mmbtu", "DomesticHotWaterLoad.blended_doe_reference_names", "DomesticHotWaterLoad.blended_doe_reference_percents",
+      "DomesticHotWaterLoad.fuel_loads_mmbtu_per_hour", "DomesticHotWaterLoad.monthly_mmbtu", "DomesticHotWaterLoad.year",
+      "ProcessHeatLoad.annual_mmbtu", "ProcessHeatLoad.blended_industrial_reference_names", "ProcessHeatLoad.blended_industrial_reference_percents",
+      "ProcessHeatLoad.industrial_reference_name", "ProcessHeatLoad.fuel_loads_mmbtu_per_hour", "ProcessHeatLoad.monthly_mmbtu", "ProcessHeatLoad.year"
+    ]
+  },
+  {
+    "id": "load-blended-reference-explicit",
+    "replace_electric_load": true,
+    "inputs": {
+      "ElectricLoad": {"blended_doe_reference_names": ["Hospital", "LargeHotel"], "blended_doe_reference_percents": [0.4, 0.6]},
+      "CoolingLoad": {"blended_doe_reference_names": ["Hospital", "LargeHotel"], "blended_doe_reference_percents": [0.4, 0.6]},
+      "SpaceHeatingLoad": {"blended_doe_reference_names": ["Hospital", "LargeHotel"], "blended_doe_reference_percents": [0.4, 0.6]},
+      "DomesticHotWaterLoad": {"blended_doe_reference_names": ["Hospital", "LargeHotel"], "blended_doe_reference_percents": [0.4, 0.6]}
+    },
+    "expected": {
+      "ElectricLoad.year": 2017, "ElectricLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"],
+      "ElectricLoad.blended_doe_reference_percents": [0.4, 0.6],
+      "CoolingLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"], "CoolingLoad.blended_doe_reference_percents": [0.4, 0.6],
+      "SpaceHeatingLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"],
+      "SpaceHeatingLoad.blended_doe_reference_percents": [0.4, 0.6],
+      "DomesticHotWaterLoad.blended_doe_reference_names": ["Hospital", "LargeHotel"],
+      "DomesticHotWaterLoad.blended_doe_reference_percents": [0.4, 0.6]
+    },
+    "absent": ["ElectricLoad.doe_reference_name", "CoolingLoad.doe_reference_name",
+               "SpaceHeatingLoad.doe_reference_name", "DomesticHotWaterLoad.doe_reference_name"]
+  },
+  {
+    "id": "load-direct-time-series-resampled",
+    "replace_electric_load": true,
+    "inputs": {
+      "Settings": {"time_steps_per_hour": 2},
+      "ElectricLoad": {"loads_kw": {"repeat":[75,125],"count":4380}, "critical_loads_kw": {"repeat":[30,50],"count":4380}, "year": 2024},
+      "CoolingLoad": {"thermal_loads_ton": {"repeat":[3,5],"count":4380}},
+      "SpaceHeatingLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.2,0.3],"count":4380}, "addressable_load_fraction": 0.8},
+      "DomesticHotWaterLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.1,0.2],"count":4380}, "addressable_load_fraction": 0.7},
+      "ProcessHeatLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.3,0.5],"count":4380}, "addressable_load_fraction": 0.6}
+    },
+    "expected": {
+      "ElectricLoad.loads_kw": {"repeat":[75,75,125,125],"count":4380},
+      "ElectricLoad.critical_loads_kw": {"repeat":[30,30,50,50],"count":4380}, "ElectricLoad.year": 2024,
+      "CoolingLoad.thermal_loads_ton": {"repeat":[3,3,5,5],"count":4380},
+      "SpaceHeatingLoad.fuel_loads_mmbtu_per_hour": {"repeat":[0.2,0.2,0.3,0.3],"count":4380},
+      "DomesticHotWaterLoad.fuel_loads_mmbtu_per_hour": {"repeat":[0.1,0.1,0.2,0.2],"count":4380},
+      "ProcessHeatLoad.fuel_loads_mmbtu_per_hour": {"repeat":[0.3,0.3,0.5,0.5],"count":4380},
+      "SpaceHeatingLoad.addressable_load_fraction": [0.8], "DomesticHotWaterLoad.addressable_load_fraction": [0.7],
+      "ProcessHeatLoad.addressable_load_fraction": [0.6]
+    },
+    "absent": ["CoolingLoad.doe_reference_name", "CoolingLoad.blended_doe_reference_names", "CoolingLoad.blended_doe_reference_percents",
+               "SpaceHeatingLoad.doe_reference_name", "SpaceHeatingLoad.blended_doe_reference_names", "SpaceHeatingLoad.blended_doe_reference_percents",
+               "DomesticHotWaterLoad.doe_reference_name", "DomesticHotWaterLoad.blended_doe_reference_names", "DomesticHotWaterLoad.blended_doe_reference_percents"]
+  },
+  {
+    "id": "load-direct-default-year-and-fractions",
+    "replace_electric_load": true,
+    "inputs": {
+      "ElectricLoad": {"loads_kw": {"repeat":[75,125],"count":4380}},
+      "SpaceHeatingLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.2],"count":8760}},
+      "DomesticHotWaterLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.1],"count":8760}},
+      "ProcessHeatLoad": {"fuel_loads_mmbtu_per_hour": {"repeat":[0.3],"count":8760}}
+    },
+    "expected": {},
+    "absent": ["ElectricLoad.year", "SpaceHeatingLoad.addressable_load_fraction",
+               "DomesticHotWaterLoad.addressable_load_fraction", "ProcessHeatLoad.addressable_load_fraction"]
+  },
+  {
+    "id": "load-reference-scaling",
+    "replace_electric_load": true,
+    "inputs": {
+      "ElectricLoad": {"doe_reference_name":"LargeHotel", "annual_kwh": 500000, "monthly_totals_kwh":{"repeat":[40000],"count":12},
+                       "monthly_peaks_kw":{"repeat":[90],"count":12}, "normalize_and_scale_load_profile_input":true},
+      "CoolingLoad": {"doe_reference_name":"LargeHotel", "annual_tonhour":10000, "monthly_tonhour":{"repeat":[800],"count":12}, "year":2024},
+      "SpaceHeatingLoad": {"doe_reference_name":"LargeHotel", "annual_mmbtu":1200, "monthly_mmbtu":{"repeat":[100],"count":12},
+                           "normalize_and_scale_load_profile_input":true, "year":2024},
+      "DomesticHotWaterLoad": {"doe_reference_name":"LargeHotel", "annual_mmbtu":600, "monthly_mmbtu":{"repeat":[50],"count":12},
+                               "normalize_and_scale_load_profile_input":true, "year":2024},
+      "ProcessHeatLoad": {"industrial_reference_name":"Chemical", "annual_mmbtu":2400, "monthly_mmbtu":{"repeat":[200],"count":12},
+                          "normalize_and_scale_load_profile_input":true, "year":2024}
+    },
+    "expect_worker_echo": true
+  },
+  {
+    "id": "load-process-blend-and-cooling-fractions",
+    "inputs": {
+      "Settings": {"time_steps_per_hour":2},
+      "CoolingLoad": {"annual_fraction_of_electric_load":0.2, "monthly_fractions_of_electric_load":{"repeat":[0.2],"count":12},
+                      "per_time_step_fractions_of_electric_load":{"repeat":[0.1,0.2],"count":4380}},
+      "ProcessHeatLoad": {"blended_industrial_reference_names":["Chemical","Warehouse"], "blended_industrial_reference_percents":[0.3,0.7]}
+    },
+    "expected": {
+      "CoolingLoad.annual_fraction_of_electric_load":0.2, "CoolingLoad.monthly_fractions_of_electric_load":{"repeat":[0.2],"count":12},
+      "CoolingLoad.per_time_step_fractions_of_electric_load":{"repeat":[0.1,0.1,0.2,0.2],"count":4380},
+      "ProcessHeatLoad.blended_industrial_reference_names":["Chemical","Warehouse"], "ProcessHeatLoad.blended_industrial_reference_percents":[0.3,0.7]
+    }
+  },
+  {
+    "id": "load-electric-no-valid-alternative",
+    "replace_electric_load": true,
+    "inputs": {"ElectricLoad": {}},
+    "stage":"clean", "error":["ElectricLoad","required inputs","Must provide at least one set"]
+  },
+  {
+    "id": "load-cooling-invalid-monthly-fractions",
+    "inputs": {"CoolingLoad": {"monthly_fractions_of_electric_load":[0.2,0.3]}},
+    "stage":"clean", "error":["CoolingLoad","monthly_fractions_of_electric_load","does not have 12 values"]
+  },
+  {
+    "id": "load-electric-invalid-blend",
+    "replace_electric_load": true,
+    "inputs": {"ElectricLoad": {"blended_doe_reference_names":["Hospital","LargeHotel"], "blended_doe_reference_percents":[0.3,0.3]}},
+    "stage":"clean", "error":["ElectricLoad","blended_doe_reference_percents","Sum must = 1.0"]
+  }
+]

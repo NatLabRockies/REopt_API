@@ -1,0 +1,328 @@
+{
+  "sources": {
+    "cross_clean": {"file": "reoptjl/validators.py", "symbol": "InputValidator.cross_clean"},
+    "wind_clean": {"file": "reoptjl/models.py", "symbol": "WindInputs.clean"},
+    "chp_clean": {"file": "reoptjl/models.py", "symbol": "CHPInputs.clean"},
+    "validated_inputs": {"file": "reoptjl/validators.py", "symbol": "InputValidator.validated_input_dict"},
+    "serializer": {"file": "reoptjl/models.py", "symbol": "get_input_dict_from_run_uuid"},
+    "julia_wind": {"file": "src/core/wind.jl", "symbol": "REopt.Wind"},
+    "julia_financial": {"file": "src/core/utils.jl", "symbol": "REopt.get_sector_defaults"}
+  },
+  "fields": {
+    "GHP.ghpghx_response_uuids": {
+      "format": "value",
+      "examples": [
+        {"scenario": "A stored response UUID supplied; the worker reads the response and drops the UUID input", "stage": "handoff", "probe": "ghp-exchanger-response-from-database", "source": "serializer", "omitted": true}
+      ]
+    },
+    "PV.name": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Single PV object; name omitted", "stage": "handoff", "probe": "meta-and-renewables-omitted", "source": "serializer"},
+        {"scenario": "Single PV object; name explicitly empty", "stage": "handoff", "probe": "pv-empty-name", "source": "serializer", "omitted": true}
+      ]
+    },
+    "CoolingLoad.doe_reference_name": {
+      "format": "value",
+      "examples": [
+        {"scenario": "No local profile; ElectricLoad uses the Hospital reference", "stage": "handoff", "probe": "load-cooling-inherits-electric-reference", "source": "serializer"},
+        {"scenario": "Cooling supplied as an annual electric-load fraction", "stage": "handoff", "probe": "load-cooling-annual-fraction-without-reference", "source": "serializer", "omitted": true},
+        {"scenario": "Local reference profile supplied explicitly", "stage": "handoff", "probe": "load-reference-scaling", "source": "serializer"}
+      ]
+    },
+    "SpaceHeatingLoad.blended_doe_reference_names": {
+      "format": "value",
+      "examples": [
+        {"scenario": "No local profile; ElectricLoad uses a blended reference", "stage": "handoff", "probe": "load-thermal-inherits-electric-blend", "source": "serializer"},
+        {"scenario": "Direct heating fuel-load series", "stage": "handoff", "probe": "load-direct-time-series-resampled", "source": "serializer", "omitted": true}
+      ]
+    },
+    "ElectricLoad.year": {
+      "format": "value",
+      "examples": [
+        {"scenario": "DOE reference profile; submitted year is 2024", "stage": "handoff", "probe": "load-reference-explicit", "source": "serializer"},
+        {"scenario": "Direct electric load series; submitted year is 2024", "stage": "handoff", "probe": "load-direct-time-series-resampled", "source": "serializer"},
+        {"scenario": "Direct electric load series; year omitted", "stage": "handoff", "probe": "load-direct-default-year-and-fractions", "source": "serializer", "omitted": true}
+      ]
+    },
+    "SpaceHeatingLoad.addressable_load_fraction": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Direct fuel load series; fraction omitted", "stage": "handoff", "probe": "load-direct-default-year-and-fractions", "source": "serializer", "omitted": true},
+        {"scenario": "Direct fuel load series; fraction supplied as a scalar", "stage": "handoff", "probe": "load-direct-time-series-resampled", "source": "serializer"}
+      ]
+    },
+    "ASHPSpaceHeater.min_allowable_peak_capacity_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Neither minimum supplied", "stage": "handoff", "probe": "ashp-site-defaults", "source": "serializer"},
+        {"scenario": "Absolute minimum supplied instead", "stage": "handoff", "probe": "ashp-alternate-minimum", "source": "serializer", "omitted": true},
+        {"scenario": "Peak capacity fraction supplied explicitly", "stage": "handoff", "probe": "ashp-site-explicit", "source": "serializer"}
+      ]
+    },
+    "ASHPWaterHeater.min_allowable_peak_capacity_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Neither minimum supplied", "stage": "handoff", "probe": "ashp-site-defaults", "source": "serializer"},
+        {"scenario": "Absolute minimum supplied instead", "stage": "handoff", "probe": "ashp-site-explicit", "source": "serializer", "omitted": true},
+        {"scenario": "Peak capacity fraction supplied explicitly", "stage": "handoff", "probe": "ashp-alternate-minimum", "source": "serializer"}
+      ]
+    },
+    "ElectricUtility.outage_probabilities": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Two outage durations; probabilities omitted", "stage": "handoff", "probe": "utility-outage-uniform", "source": "serializer"},
+        {"scenario": "Two outage durations; probabilities supplied explicitly", "stage": "handoff", "probe": "utility-outage-explicit", "source": "serializer"}
+      ]
+    },
+    "ElectricUtility.cambium_levelization_years": {
+      "format": "value",
+      "examples": [
+        {"scenario": "No outage starts; levelization period omitted", "stage": "handoff", "probe": "utility-tariff-defaults", "source": "serializer", "omitted": true},
+        {"scenario": "Outage starts and a 30-year analysis; levelization period omitted", "stage": "handoff", "probe": "utility-outage-uniform", "source": "serializer"}
+      ]
+    },
+    "ElectricTariff.wholesale_rate": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Wholesale export rate omitted", "stage": "handoff", "probe": "utility-tariff-defaults", "source": "serializer", "omitted": true},
+        {"scenario": "A single wholesale export rate supplied", "stage": "handoff", "probe": "utility-tariff-explicit", "source": "serializer"}
+      ]
+    },
+    "ElectricStorage.size_class": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Battery size class omitted", "stage": "handoff", "probe": "storage-financial-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "Battery size class supplied explicitly", "stage": "handoff", "probe": "storage-financial-explicit", "source": "serializer"}
+      ]
+    },
+    "Financial.offtaker_tax_rate_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Tax rate omitted", "stage": "handoff", "probe": "storage-financial-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "Tax rate supplied explicitly", "stage": "handoff", "probe": "storage-financial-explicit", "source": "serializer"}
+      ]
+    },
+    "GHP.ghx_useful_life_years": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Useful life omitted; standard analysis period", "stage": "handoff", "probe": "heat-tech-omitted", "source": "serializer"},
+        {"scenario": "Useful life omitted; 60-year financial analysis period", "stage": "handoff", "probe": "ghp-lifetime-omitted-longer-analysis", "source": "serializer"},
+        {"scenario": "30-year useful life supplied; 40-year financial analysis period", "stage": "handoff", "probe": "ghp-lifetime-explicit-shorter-analysis", "source": "serializer"}
+      ]
+    },
+    "AbsorptionChiller.cop_thermal": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Thermal COP omitted", "stage": "handoff", "probe": "heat-tech-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "Thermal COP supplied explicitly", "stage": "handoff", "probe": "heat-tech-explicit", "source": "serializer"}
+      ]
+    },
+    "CHP.fuel2_emissions_factor_lb_CO2_per_mmbtu": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Single fuel; no secondary emissions factor", "stage": "handoff", "probe": "chp-remaining-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "Secondary fuel is propane; factor omitted (lb/MMBtu)", "stage": "handoff", "probe": "chp-standard-fuel-propane", "source": "serializer"},
+        {"scenario": "Custom secondary fuel; factor supplied (lb/MMBtu)", "stage": "handoff", "probe": "chp-custom-fuels-explicit", "source": "serializer"}
+      ]
+    },
+    "CHP.name": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Single CHP object; name omitted", "stage": "handoff", "probe": "chp-remaining-omitted", "source": "serializer"},
+        {"scenario": "First CHP array entry; name omitted", "stage": "handoff", "probe": "chp-unnamed-array-member", "source": "serializer"}
+      ]
+    },
+    "CHP.operating_reserve_required_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Grid-connected; 30% supplied but overridden", "stage": "handoff", "probe": "chp-reserve-grid-explicit", "source": "serializer"},
+        {"scenario": "Off-grid; reserve omitted", "stage": "handoff", "probe": "chp-reserve-off-grid-omitted", "source": "serializer"},
+        {"scenario": "Off-grid; 30% supplied and preserved", "stage": "handoff", "probe": "chp-reserve-off-grid-explicit", "source": "serializer"}
+      ]
+    },
+    "CHP.prime_mover": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Prime mover omitted", "stage": "handoff", "probe": "chp-field-defaults", "source": "serializer", "omitted": true},
+        {"scenario": "Reciprocating engine supplied explicitly", "stage": "handoff", "probe": "chp-fields-explicit", "source": "serializer"}
+      ]
+    },
+    "Generator.electric_efficiency_half_load": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Half-load efficiency omitted; full-load efficiency uses its API default", "stage": "handoff", "probe": "generation-scalar-defaults", "source": "serializer"},
+        {"scenario": "Nonzero half-load efficiency supplied explicitly", "stage": "handoff", "probe": "generation-scalar-explicit", "source": "serializer"},
+        {"scenario": "Explicit zero at half load; full-load efficiency supplied as 38%", "stage": "handoff", "probe": "generator-half-load-explicit-zero", "source": "serializer"}
+      ]
+    },
+    "PV.installed_cost_per_kw": {
+      "format": "usd_per_kw",
+      "examples": [
+        {"scenario": "Installed cost omitted", "stage": "handoff", "probe": "generation-scalar-defaults", "source": "serializer", "omitted": true},
+        {"scenario": "Installed cost supplied explicitly", "stage": "handoff", "probe": "generation-scalar-explicit", "source": "serializer"}
+      ]
+    },
+    "HotThermalStorage.hot_water_temp_degF": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Hot-water temperature in °F omitted", "stage": "handoff", "probe": "thermal-storage-turbine-omitted", "source": "serializer"},
+        {"scenario": "Hot-water temperature in °F supplied explicitly", "stage": "handoff", "probe": "thermal-storage-turbine-explicit", "source": "serializer"}
+      ]
+    },
+    "SteamTurbine.installed_cost_per_kw": {
+      "format": "usd_per_kw",
+      "examples": [
+        {"scenario": "Installed cost omitted", "stage": "handoff", "probe": "thermal-storage-turbine-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "Installed cost supplied explicitly", "stage": "handoff", "probe": "thermal-storage-turbine-explicit", "source": "serializer"}
+      ]
+    },
+    "ExistingBoiler.efficiency": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Hot-water production; efficiency omitted", "stage": "handoff", "probe": "thermal-declarations-omitted", "source": "serializer"},
+        {"scenario": "Steam production; efficiency omitted", "stage": "handoff", "probe": "existing-boiler-propane-defaults", "source": "serializer"},
+        {"scenario": "Steam production; efficiency supplied explicitly", "stage": "handoff", "probe": "thermal-declarations-explicit", "source": "serializer"}
+      ]
+    },
+    "ExistingChiller.cop": {
+      "format": "value",
+      "examples": [
+        {"scenario": "COP omitted", "stage": "handoff", "probe": "thermal-declarations-omitted", "source": "serializer", "omitted": true},
+        {"scenario": "COP supplied explicitly", "stage": "handoff", "probe": "thermal-declarations-explicit", "source": "serializer"}
+      ]
+    },
+    "Settings.run_bau": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Grid-connected; flag omitted", "stage": "handoff", "probe": "settings-defaults-handoff", "source": "serializer"},
+        {"scenario": "Off-grid; true supplied but overridden", "stage": "handoff", "probe": "settings-off-grid-override-handoff", "source": "serializer"},
+        {"scenario": "Grid-connected; explicit null", "stage": "handoff", "probe": "settings-null-bau-handoff", "source": "serializer", "omitted": true}
+      ]
+    },
+    "Generator.replacement_year": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Grid-connected, 30-year analysis; replacement year omitted", "stage": "handoff", "probe": "generator-grid-defaults-handoff", "source": "serializer"},
+        {"scenario": "Off-grid; replacement year omitted", "stage": "handoff", "probe": "generator-off-grid-defaults-handoff", "source": "serializer"},
+        {"scenario": "Off-grid; replacement year supplied explicitly", "stage": "handoff", "probe": "generator-explicit-operating-handoff", "source": "serializer"}
+      ]
+    },
+    "Generator.installed_cost_per_kw": {
+      "format": "usd_per_kw",
+      "examples": [
+        {"scenario": "Grid-connected, outage only; cost omitted", "stage": "api", "probe": "generator-grid-outage", "source": "cross_clean"},
+        {"scenario": "Grid-connected, operation not limited to outages; cost omitted", "stage": "api", "probe": "generator-grid-continuous", "source": "cross_clean"},
+        {"scenario": "Off-grid; cost omitted", "stage": "api", "probe": "generator-off-grid", "source": "cross_clean"},
+        {"scenario": "Explicit zero submitted", "stage": "handoff", "probe": "generator-explicit-handoff", "source": "serializer"}
+      ]
+    },
+    "Wind.installed_cost_per_kw": {
+      "format": "usd_per_kw",
+      "examples": [
+        {"scenario": "Commercial class; cost omitted", "stage": "api", "probe": "wind-class-lookup", "source": "wind_clean"},
+        {"scenario": "Commercial class; cost omitted", "stage": "handoff", "probe": "wind-commercial-handoff", "source": "serializer"},
+        {"scenario": "Commercial class; cost omitted", "stage": "julia", "probe": "wind-julia-commercial", "source": "julia_wind", "observed_field": "installed_cost_per_kw"},
+        {"scenario": "Commercial class; API cost supplied explicitly", "stage": "julia", "probe": "wind-julia-api-cost", "source": "julia_wind", "observed_field": "installed_cost_per_kw"},
+        {"scenario": "Class and cost both omitted", "stage": "handoff", "probe": "wind-omitted-handoff", "source": "serializer", "omitted": true},
+        {"scenario": "Class and cost omitted; average electric load 75 kW", "stage": "julia", "probe": "wind-julia-inferred-class", "source": "julia_wind", "observed_field": "installed_cost_per_kw"}
+      ]
+    },
+    "Financial.offtaker_discount_rate_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Rate omitted", "stage": "handoff", "probe": "financial-omitted-handoff", "source": "serializer", "omitted": true},
+        {"scenario": "Rate supplied explicitly", "stage": "handoff", "probe": "financial-explicit-handoff", "source": "serializer"},
+        {"scenario": "Commercial/industrial sector helper", "stage": "julia", "probe": "financial-julia-commercial", "source": "julia_financial", "observed_field": "offtaker_discount_rate_fraction"},
+        {"scenario": "Federal direct-purchase sector helper, Colorado", "stage": "julia", "probe": "financial-julia-federal", "source": "julia_financial", "observed_field": "offtaker_discount_rate_fraction"}
+      ]
+    },
+    "Financial.owner_discount_rate_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Single ownership; supplied owner rate is replaced by the offtaker rate", "stage": "handoff", "probe": "financial-single-owner-rates", "source": "serializer"},
+        {"scenario": "Third-party ownership; explicit owner rate supplied", "stage": "handoff", "probe": "site-financial-federal-explicit", "source": "serializer"},
+        {"scenario": "Third-party ownership; owner rate omitted", "stage": "handoff", "probe": "financial-third-party-owner-rates-omitted", "source": "serializer", "omitted": true}
+      ]
+    },
+    "Financial.microgrid_upgrade_cost_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Grid-connected; field omitted", "stage": "handoff", "probe": "site-financial-omitted", "source": "serializer"},
+        {"scenario": "Grid-connected; explicit null", "stage": "handoff", "probe": "financial-microgrid-null-grid", "source": "serializer"},
+        {"scenario": "Off-grid; explicit null", "stage": "handoff", "probe": "financial-off-grid-costs", "source": "serializer"}
+      ]
+    },
+    "Site.min_resil_time_steps": {
+      "format": "value",
+      "examples": [
+        {"scenario": "Outage durations of 8 and 24 timesteps; minimum omitted", "stage": "handoff", "probe": "site-resilience-from-utility", "source": "serializer"},
+        {"scenario": "Outage durations of 8 and 24 timesteps; minimum explicitly set to zero", "stage": "handoff", "probe": "site-resilience-explicit-zero", "source": "serializer"},
+        {"scenario": "Nonzero minimum supplied explicitly", "stage": "handoff", "probe": "site-resilience-supplied", "source": "serializer"}
+      ]
+    },
+    "PV.tilt": {
+      "format": "degrees",
+      "examples": [
+        {"scenario": "Fixed rooftop array; tilt omitted", "stage": "api", "probe": "pv-grid", "source": "cross_clean"},
+        {"scenario": "Named tracking array; tilt omitted", "stage": "api", "probe": "pv-off-grid", "source": "cross_clean", "observed_field": "PV.1.tilt"},
+        {"scenario": "Tilt supplied explicitly", "stage": "api", "probe": "pv-explicit-tilt", "source": "cross_clean"}
+      ]
+    },
+    "PV.operating_reserve_required_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Grid-connected; 10% supplied but overridden", "stage": "api", "probe": "pv-grid", "source": "cross_clean"},
+        {"scenario": "Off-grid fixed array; reserve fraction omitted", "stage": "api", "probe": "pv-off-grid", "source": "cross_clean", "observed_field": "PV.0.operating_reserve_required_fraction"},
+        {"scenario": "Off-grid tracking array; 10% supplied explicitly", "stage": "api", "probe": "pv-off-grid", "source": "cross_clean", "observed_field": "PV.1.operating_reserve_required_fraction"}
+      ]
+    },
+    "PV.azimuth": {
+      "format": "degrees",
+      "examples": [
+        {"scenario": "Southern latitude; azimuth omitted", "stage": "handoff", "probe": "pv-fixed-ground-south", "source": "serializer"},
+        {"scenario": "Equator; azimuth omitted", "stage": "handoff", "probe": "pv-fixed-rooftop-equator", "source": "serializer"},
+        {"scenario": "Azimuth supplied explicitly", "stage": "handoff", "probe": "renewables-grid-explicit", "source": "serializer"}
+      ]
+    },
+    "Wind.operating_reserve_required_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Grid-connected; 40% supplied but overridden", "stage": "handoff", "probe": "renewables-grid-explicit", "source": "serializer"},
+        {"scenario": "Off-grid; reserve fraction omitted", "stage": "handoff", "probe": "renewables-off-grid-defaults", "source": "serializer"},
+        {"scenario": "Off-grid; 40% supplied and preserved", "stage": "handoff", "probe": "renewables-off-grid-explicit", "source": "serializer"}
+      ]
+    },
+    "ElectricStorage.installed_cost_per_kw": {
+      "format": "usd_per_kw",
+      "examples": [
+        {"scenario": "Battery cost omitted", "stage": "api", "probe": "storage-omitted", "source": "validated_inputs", "omitted": true},
+        {"scenario": "Battery cost supplied explicitly", "stage": "api", "probe": "storage-explicit", "source": "validated_inputs"}
+      ]
+    },
+    "ElectricStorage.soc_min_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Optimized dispatch; minimum omitted", "stage": "handoff", "probe": "storage-load-grid-defaults", "source": "serializer"},
+        {"scenario": "Backup dispatch; minimum omitted", "stage": "handoff", "probe": "storage-backup-default-soc", "source": "serializer"},
+        {"scenario": "Off-grid; minimum supplied explicitly", "stage": "handoff", "probe": "storage-load-off-grid-explicit", "source": "serializer"}
+      ]
+    },
+    "ElectricLoad.critical_load_fraction": {
+      "format": "percent",
+      "examples": [
+        {"scenario": "Grid-connected; fraction omitted", "stage": "handoff", "probe": "storage-load-grid-defaults", "source": "serializer"},
+        {"scenario": "Grid-connected; 40% supplied and preserved", "stage": "handoff", "probe": "storage-load-grid-explicit", "source": "serializer"},
+        {"scenario": "Off-grid; 40% supplied but overridden", "stage": "handoff", "probe": "storage-load-off-grid-explicit", "source": "serializer"}
+      ]
+    },
+    "CHP.fuel2_type": {
+      "format": "value",
+      "examples": [
+        {"scenario": "No secondary fuel inputs", "stage": "handoff", "probe": "chp-monthly-handoff", "source": "serializer", "omitted": true},
+        {"scenario": "Secondary fuel price and switch year; fuel type omitted", "stage": "handoff", "probe": "chp-scalar-handoff", "source": "serializer"},
+        {"scenario": "Secondary fuel type supplied explicitly", "stage": "api", "probe": "chp-explicit-fuel", "source": "chp_clean"}
+      ]
+    }
+  }
+}

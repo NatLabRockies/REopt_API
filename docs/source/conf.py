@@ -31,6 +31,7 @@ exclude_patterns = ["includes/**", "_generated/**", "archive/**", "Thumbs.db", "
 html_theme = "pydata_sphinx_theme"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_js_files = ["responsive-tables.js"]
 html_title = "REopt Documentation"
 
 html_context = {

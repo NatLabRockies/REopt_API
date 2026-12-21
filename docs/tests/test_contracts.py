@@ -130,11 +130,57 @@ class ContractTest(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "possible_sets references unknown fields"):
             validate_snapshot(INPUTS, document)
 
+    def test_declared_alternatives_preserve_empty_entry_without_claiming_runtime_evidence(self):
+        row = input_field("Example.amount", {"kind": "none", "source": API})
+        document = snapshot(row)
+        constraints = {"possible_sets": [["amount"], []], "rules": []}
+        document["groups"]["Example"]["constraints"] = constraints
+        with self.assertRaises(ValidationError):
+            validate_snapshot(INPUTS, document)
+        constraints["declaration_source"] = API
+        validate_snapshot(INPUTS, document)
+
     def test_output_record_does_not_allow_input_defaults(self):
         row = field("Example.production")
         validate_snapshot(OUTPUTS, snapshot(row, constraints=False))
         with self.assertRaises(ValidationError):
             validate_snapshot(OUTPUTS, snapshot({**row, "default": 0}, constraints=False))
+
+    def test_full_resolution_requires_standalone_classification_without_invented_defaults(self):
+        row = input_field("Example.amount", {"kind": "none", "source": API})
+        row["effective_api"] = {"default": row["declaration"], "explicit_values": "preserved", "rules": []}
+        document = {**snapshot(row, package=PACKAGE), "scope": "full"}
+        with self.assertRaises(ValidationError):
+            validate_snapshot(RESOLVED, document)
+
+        row["standalone_evidence"] = {"kind": "transformed", "probes": [
+            {"probe_id": "converted", "observed_fields": ["converted_amount"], "transport": "synthetic_http"},
+        ]}
+        validate_snapshot(RESOLVED, document)
+        row["standalone_julia"] = {"kind": "static", "value": 0, "source": JULIA}
+        with self.assertRaises(ValidationError):
+            validate_snapshot(RESOLVED, document)
+
+        row["standalone_evidence"] = {"kind": "default_rule", "probe_ids": ["omitted"]}
+        validate_snapshot(RESOLVED, document)
+        del row["standalone_julia"]
+        with self.assertRaises(ValidationError):
+            validate_snapshot(RESOLVED, document)
+        row["standalone_evidence"] = {"kind": "api_only", "reason": "Consumed by the API wrapper."}
+        validate_snapshot(RESOLVED, document)
+
+    def test_full_julia_snapshot_requires_an_explicit_input_coverage_partition(self):
+        row = input_field("Example.amount", {"kind": "static", "value": 0, "source": JULIA},
+                          source=JULIA, role="standalone_julia")
+        document = {**snapshot(row, package=PACKAGE), "scope": "full"}
+        with self.assertRaises(ValidationError):
+            validate_snapshot(JULIA_INPUTS, document)
+        document["input_coverage"] = {"transformed_fields": ["Example.adjusted"],
+                                      "api_wrapper_fields": ["Example.timeout"], "api_only_groups": ["Meta"]}
+        validate_snapshot(JULIA_INPUTS, document)
+        document["scope"] = "partial"
+        with self.assertRaises(ValidationError):
+            validate_snapshot(JULIA_INPUTS, document)
 
     def test_resolved_layers_are_distinct_and_override_needs_evidence(self):
         row = input_field("Example.amount", {"kind": "none", "source": API})

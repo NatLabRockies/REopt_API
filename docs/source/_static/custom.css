@@ -1,5 +1,66 @@
-table.docutils td,
-table.docutils th {
+@media (min-width: 960px) {
+  .bd-sidebar-primary:not(.pst-squeeze) {
+    --pst-sidebar-primary-width: clamp(10rem, 16vw, 12rem);
+    padding-inline: 0.75rem;
+  }
+}
+
+.bd-article .pst-scrollable-table-container {
+  max-inline-size: 100%;
+}
+
+.bd-article table {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.bd-article table :is(td, th, code) {
   white-space: normal;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.reopt-table-label {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .bd-header .navbar-header-items__start {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
+
+  .bd-header .navbar-brand {
+    display: block;
+  }
+
+  .bd-header .logo__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bd-article .reopt-stacked-table,
+  .reopt-stacked-table :is(tbody, tr, td, tbody th) {
+    display: block;
+  }
+
+  .reopt-stacked-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+
+  .reopt-stacked-table tbody tr {
+    border-block-start: 1px solid var(--pst-color-border);
+  }
+
+  .reopt-stacked-table tbody :is(td, th) {
+    border: 0;
+  }
+
+  .reopt-stacked-table .reopt-table-label {
+    display: block;
+    font-weight: 600;
+  }
 }

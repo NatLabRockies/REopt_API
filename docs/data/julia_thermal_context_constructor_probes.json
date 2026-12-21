@@ -1,0 +1,73 @@
+{
+  "SteamTurbine": {
+    "file": "steam_turbine.jl",
+    "adapter": "thermal_context",
+    "calculated": {
+      "size_class": ["ExistingBoiler.efficiency", "DomesticHotWaterLoad.fuel_loads_mmbtu_per_hour",
+                     "SpaceHeatingLoad.fuel_loads_mmbtu_per_hour", "ProcessHeatLoad.fuel_loads_mmbtu_per_hour"],
+      "installed_cost_per_kw": ["SteamTurbine.size_class"],
+      "om_cost_per_kwh": ["SteamTurbine.size_class"],
+      "inlet_steam_pressure_psig": ["SteamTurbine.size_class"],
+      "outlet_steam_pressure_psig": ["SteamTurbine.size_class"],
+      "isentropic_efficiency": ["SteamTurbine.size_class"],
+      "gearbox_generator_efficiency": ["SteamTurbine.size_class"],
+      "net_to_gross_electric_ratio": ["SteamTurbine.size_class"],
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"]
+    },
+    "cases": [
+      {"id":"steam-turbine-no-boiler-load","inputs":{},
+       "expected":{"size_class":0,"min_kw":0,"max_kw":1000000000,"installed_cost_per_kw":1430,"om_cost_per_kw":0,
+                   "om_cost_per_kwh":0.008,"inlet_steam_pressure_psig":600,"outlet_steam_pressure_psig":160,
+                   "inlet_steam_superheat_degF":0,"outlet_steam_min_vapor_fraction":0.8,"isentropic_efficiency":0.71,
+                   "gearbox_generator_efficiency":0.948,"net_to_gross_electric_ratio":0.972,"is_condensing":false,
+                   "can_net_meter":false,"can_wholesale":false,"can_export_beyond_nem_limit":false,"can_curtail":false,
+                   "can_serve_dhw":true,"can_serve_space_heating":true,"can_serve_process_heat":true,
+                   "macrs_option_years":5,"macrs_bonus_fraction":1}},
+      {"id":"steam-turbine-boiler-load","context":{"average_boiler_fuel_load":30},"inputs":{},
+       "expected":{"size_class":2,"installed_cost_per_kw":2000,"om_cost_per_kwh":0.009,
+                   "inlet_steam_pressure_psig":500,"outlet_steam_pressure_psig":100,
+                   "isentropic_efficiency":0.65,"gearbox_generator_efficiency":0.94,"net_to_gross_electric_ratio":0.974}},
+      {"id":"steam-turbine-federal-explicit-class",
+       "context":{"average_boiler_fuel_load":30,"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},
+       "inputs":{"size_class":3,"installed_cost_per_kw":1250,"inlet_steam_temperature_degF":670,
+                 "electric_produced_to_thermal_consumed_ratio":0.15,"thermal_produced_to_thermal_consumed_ratio":0.6},
+       "transformed":{"inlet_steam_temperature_degF":["inlet_steam_temperature_degF"],
+                      "electric_produced_to_thermal_consumed_ratio":["electric_produced_to_thermal_consumed_ratio"],
+                      "thermal_produced_to_thermal_consumed_ratio":["thermal_produced_to_thermal_consumed_ratio"]},
+       "expected":{"size_class":3,"installed_cost_per_kw":1250,"om_cost_per_kwh":0.008,
+                   "inlet_steam_temperature_degF":670,"inlet_steam_pressure_psig":650,
+                   "electric_produced_to_thermal_consumed_ratio":0.15,"thermal_produced_to_thermal_consumed_ratio":0.6,
+                   "macrs_option_years":0,"macrs_bonus_fraction":0}}
+    ]
+  },
+  "AbsorptionChiller": {
+    "file": "absorption_chiller.jl",
+    "adapter": "thermal_context",
+    "calculated": {
+      "thermal_consumption_hot_water_or_steam": ["CHP.prime_mover", "ExistingBoiler.production_type"],
+      "installed_cost_per_ton": ["AbsorptionChiller.thermal_consumption_hot_water_or_steam", "CoolingLoad.thermal_loads_ton"],
+      "om_cost_per_ton": ["AbsorptionChiller.thermal_consumption_hot_water_or_steam", "CoolingLoad.thermal_loads_ton"],
+      "cop_thermal": ["AbsorptionChiller.thermal_consumption_hot_water_or_steam"]
+    },
+    "cases": [
+      {"id":"absorption-chiller-small-hot-water","context":{"cooling_peak_ton":5},"inputs":{},
+       "expected":{"thermal_consumption_hot_water_or_steam":"hot_water","installed_cost_per_ton":7000,
+                   "om_cost_per_ton":500,"cop_thermal":0.74,"cop_electric":14.1,"heating_load_input":"DomesticHotWater",
+                   "min_ton":0,"max_ton":10000000000,"macrs_option_years":0,"macrs_bonus_fraction":0}},
+      {"id":"absorption-chiller-interpolated-hot-water","context":{"cooling_peak_ton":30},"inputs":{},
+       "expected":{"installed_cost_per_ton":5750,"om_cost_per_ton":325,"cop_thermal":0.74}},
+      {"id":"absorption-chiller-from-boiler","context":{"cooling_peak_ton":100,"boiler_production_type":"steam"},"inputs":{},
+       "expected":{"thermal_consumption_hot_water_or_steam":"steam","installed_cost_per_ton":3200,"om_cost_per_ton":50,
+                   "cop_thermal":1.42,"heating_load_input":"DomesticHotWater"}},
+      {"id":"absorption-chiller-chp-precedence",
+       "context":{"cooling_peak_ton":100,"boiler_production_type":"hot_water","chp_prime_mover":"combustion_turbine"},"inputs":{},
+       "expected":{"thermal_consumption_hot_water_or_steam":"steam","cop_thermal":1.42}},
+      {"id":"absorption-chiller-explicit-medium-and-cost",
+       "context":{"cooling_peak_ton":5,"chp_prime_mover":"combustion_turbine"},
+       "inputs":{"thermal_consumption_hot_water_or_steam":"hot_water","installed_cost_per_ton":1200,"heating_load_input":"SpaceHeating"},
+       "expected":{"thermal_consumption_hot_water_or_steam":"hot_water","installed_cost_per_ton":1200,"cop_thermal":0.74,
+                   "heating_load_input":"SpaceHeating"}}
+    ]
+  }
+}

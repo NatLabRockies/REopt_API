@@ -1,0 +1,79 @@
+{
+  "inputs": {
+    "Meta": {"category": "api-reference", "slug": "meta", "page": "api-reference/meta.md", "anchor": "input-meta", "model": "UserProvidedMeta"},
+    "Settings": {"category": "api-reference", "slug": "settings", "page": "api-reference/settings.md", "anchor": "input-settings", "model": "Settings"},
+    "Financial": {"category": "api-reference", "slug": "financial", "page": "api-reference/financial.md", "anchor": "input-financial", "model": "FinancialInputs"},
+    "Site": {"category": "api-reference", "slug": "site", "page": "api-reference/site.md", "anchor": "input-site", "model": "SiteInputs"},
+    "ElectricLoad": {"category": "api-reference", "slug": "electric_load", "page": "api-reference/electric_load.md", "anchor": "input-electric-load", "model": "ElectricLoadInputs"},
+    "ElectricTariff": {"category": "api-reference", "slug": "electric_tariff", "page": "api-reference/electric_tariff.md", "anchor": "input-electric-tariff", "model": "ElectricTariffInputs"},
+    "ElectricUtility": {"category": "api-reference", "slug": "electric_utility", "page": "api-reference/electric_utility.md", "anchor": "input-electric-utility", "model": "ElectricUtilityInputs"},
+    "CoolingLoad": {"category": "api-reference", "slug": "cooling_load", "page": "api-reference/cooling_load.md", "anchor": "input-cooling-load", "model": "CoolingLoadInputs"},
+    "SpaceHeatingLoad": {"category": "api-reference", "slug": "space_heating_load", "page": "api-reference/space_heating_load.md", "anchor": "input-space-heating-load", "model": "SpaceHeatingLoadInputs"},
+    "DomesticHotWaterLoad": {"category": "api-reference", "slug": "domestic_hot_water_load", "page": "api-reference/domestic_hot_water_load.md", "anchor": "input-domestic-hot-water-load", "model": "DomesticHotWaterLoadInputs"},
+    "ProcessHeatLoad": {"category": "api-reference", "slug": "process_heat_load", "page": "api-reference/process_heat_load.md", "anchor": "input-process-heat-load", "model": "ProcessHeatLoadInputs"},
+    "PV": {"category": "technologies", "slug": "pv", "page": "technologies/pv.md", "anchor": "tech-pv-defaults", "model": "PVInputs"},
+    "ElectricStorage": {"category": "technologies", "slug": "electric_storage", "page": "technologies/electric_storage.md", "anchor": "tech-electric-storage-defaults", "model": "ElectricStorageInputs"},
+    "Wind": {"category": "technologies", "slug": "wind", "page": "technologies/wind.md", "anchor": "tech-wind-defaults", "model": "WindInputs"},
+    "Generator": {"category": "technologies", "slug": "generator", "page": "technologies/generator.md", "anchor": "tech-generator-defaults", "model": "GeneratorInputs"},
+    "ExistingChiller": {"category": "technologies", "slug": "existing_chiller", "page": "technologies/existing_chiller.md", "anchor": "tech-existing-chiller-defaults", "model": "ExistingChillerInputs"},
+    "ExistingBoiler": {"category": "technologies", "slug": "existing_boiler", "page": "technologies/existing_boiler.md", "anchor": "tech-existing-boiler-defaults", "model": "ExistingBoilerInputs"},
+    "Boiler": {"category": "technologies", "slug": "boiler", "page": "technologies/boiler.md", "anchor": "tech-boiler-defaults", "model": "BoilerInputs"},
+    "HotThermalStorage": {"category": "technologies", "slug": "hot_thermal_storage", "page": "technologies/hot_thermal_storage.md", "anchor": "tech-hot-thermal-storage-defaults", "model": "HotThermalStorageInputs"},
+    "HighTempThermalStorage": {"category": "technologies", "slug": "high_temp_thermal_storage", "page": "technologies/high_temp_thermal_storage.md", "anchor": "tech-high-temp-thermal-storage-defaults", "model": "HighTempThermalStorageInputs"},
+    "ColdThermalStorage": {"category": "technologies", "slug": "cold_thermal_storage", "page": "technologies/cold_thermal_storage.md", "anchor": "tech-cold-thermal-storage-defaults", "model": "ColdThermalStorageInputs"},
+    "CHP": {"category": "technologies", "slug": "chp", "page": "technologies/chp.md", "anchor": "tech-chp-defaults", "model": "CHPInputs"},
+    "AbsorptionChiller": {"category": "technologies", "slug": "absorption_chiller", "page": "technologies/absorption_chiller.md", "anchor": "tech-absorption-chiller-defaults", "model": "AbsorptionChillerInputs"},
+    "SteamTurbine": {"category": "technologies", "slug": "steam_turbine", "page": "technologies/steam_turbine.md", "anchor": "tech-steam-turbine-defaults", "model": "SteamTurbineInputs"},
+    "GHP": {"category": "technologies", "slug": "ghp", "page": "technologies/ghp.md", "anchor": "tech-ghp-defaults", "model": "GHPInputs"},
+    "ElectricHeater": {"category": "technologies", "slug": "electric_heater", "page": "technologies/electric_heater.md", "anchor": "tech-electric-heater-defaults", "model": "ElectricHeaterInputs"},
+    "ASHPSpaceHeater": {"category": "technologies", "slug": "ashp_space_heater", "page": "technologies/ashp_space_heater.md", "anchor": "tech-ashp-space-heater-defaults", "model": "ASHPSpaceHeaterInputs"},
+    "ASHPWaterHeater": {"category": "technologies", "slug": "ashp_water_heater", "page": "technologies/ashp_water_heater.md", "anchor": "tech-ashp-water-heater-defaults", "model": "ASHPWaterHeaterInputs"},
+    "CST": {"category": "technologies", "slug": "cst", "page": "technologies/cst.md", "anchor": "tech-cst-defaults", "model": "CSTInputs"}
+  },
+  "outputs": {
+    "Financial": {"category": "api-reference", "slug": "financial", "page": "api-reference/financial.md", "anchor": "output-financial", "model": "FinancialOutputs"},
+    "ElectricLoad": {"category": "api-reference", "slug": "electric_load", "page": "api-reference/electric_load.md", "anchor": "output-electric-load", "model": "ElectricLoadOutputs"},
+    "ElectricTariff": {"category": "api-reference", "slug": "electric_tariff", "page": "api-reference/electric_tariff.md", "anchor": "output-electric-tariff", "model": "ElectricTariffOutputs"},
+    "ElectricUtility": {"category": "api-reference", "slug": "electric_utility", "page": "api-reference/electric_utility.md", "anchor": "output-electric-utility", "model": "ElectricUtilityOutputs"},
+    "Site": {"category": "api-reference", "slug": "site", "page": "api-reference/site.md", "anchor": "output-site", "model": "SiteOutputs"},
+    "PV": {"category": "technologies", "slug": "pv", "page": "technologies/pv.md", "anchor": "output-pv", "model": "PVOutputs"},
+    "ElectricStorage": {"category": "technologies", "slug": "electric_storage", "page": "technologies/electric_storage.md", "anchor": "output-electric-storage", "model": "ElectricStorageOutputs"},
+    "Wind": {"category": "technologies", "slug": "wind", "page": "technologies/wind.md", "anchor": "output-wind", "model": "WindOutputs"},
+    "Generator": {"category": "technologies", "slug": "generator", "page": "technologies/generator.md", "anchor": "output-generator", "model": "GeneratorOutputs"},
+    "ExistingChiller": {"category": "technologies", "slug": "existing_chiller", "page": "technologies/existing_chiller.md", "anchor": "output-existing-chiller", "model": "ExistingChillerOutputs"},
+    "ExistingBoiler": {"category": "technologies", "slug": "existing_boiler", "page": "technologies/existing_boiler.md", "anchor": "output-existing-boiler", "model": "ExistingBoilerOutputs"},
+    "Boiler": {"category": "technologies", "slug": "boiler", "page": "technologies/boiler.md", "anchor": "output-boiler", "model": "BoilerOutputs"},
+    "HotThermalStorage": {"category": "technologies", "slug": "hot_thermal_storage", "page": "technologies/hot_thermal_storage.md", "anchor": "output-hot-thermal-storage", "model": "HotThermalStorageOutputs"},
+    "HighTempThermalStorage": {"category": "technologies", "slug": "high_temp_thermal_storage", "page": "technologies/high_temp_thermal_storage.md", "anchor": "output-high-temp-thermal-storage", "model": "HighTempThermalStorageOutputs"},
+    "ColdThermalStorage": {"category": "technologies", "slug": "cold_thermal_storage", "page": "technologies/cold_thermal_storage.md", "anchor": "output-cold-thermal-storage", "model": "ColdThermalStorageOutputs"},
+    "HeatingLoad": {"category": "api-reference", "slug": "heating_load", "page": "api-reference/heating_load.md", "anchor": "output-heating-load", "model": "HeatingLoadOutputs"},
+    "CoolingLoad": {"category": "api-reference", "slug": "cooling_load", "page": "api-reference/cooling_load.md", "anchor": "output-cooling-load", "model": "CoolingLoadOutputs"},
+    "CHP": {"category": "technologies", "slug": "chp", "page": "technologies/chp.md", "anchor": "output-chp", "model": "CHPOutputs"},
+    "AbsorptionChiller": {"category": "technologies", "slug": "absorption_chiller", "page": "technologies/absorption_chiller.md", "anchor": "output-absorption-chiller", "model": "AbsorptionChillerOutputs"},
+    "GHP": {"category": "technologies", "slug": "ghp", "page": "technologies/ghp.md", "anchor": "output-ghp", "model": "GHPOutputs"},
+    "ElectricHeater": {"category": "technologies", "slug": "electric_heater", "page": "technologies/electric_heater.md", "anchor": "output-electric-heater", "model": "ElectricHeaterOutputs"},
+    "ASHPSpaceHeater": {"category": "technologies", "slug": "ashp_space_heater", "page": "technologies/ashp_space_heater.md", "anchor": "output-ashp-space-heater", "model": "ASHPSpaceHeaterOutputs"},
+    "ASHPWaterHeater": {"category": "technologies", "slug": "ashp_water_heater", "page": "technologies/ashp_water_heater.md", "anchor": "output-ashp-water-heater", "model": "ASHPWaterHeaterOutputs"},
+    "Messages": {"category": "api-reference", "slug": "messages", "page": "api-reference/messages.md", "anchor": "output-messages", "model": "REoptjlMessageOutputs"},
+    "SteamTurbine": {"category": "technologies", "slug": "steam_turbine", "page": "technologies/steam_turbine.md", "anchor": "output-steam-turbine", "model": "SteamTurbineOutputs"},
+    "CST": {"category": "technologies", "slug": "cst", "page": "technologies/cst.md", "anchor": "output-cst", "model": "CSTOutputs"}
+  },
+  "unadvertised": {
+    "inputs": {
+      "Generator.sells_energy_back_to_grid": "Include as accepted but not advertised: the grid-connected pilot submitted true and verified it survived validation and forwarding."
+    },
+    "outputs": {}
+  },
+  "deferred_pending_verification": {
+    "inputs": {
+      "GHP.is_ghx_hybrid": "Omit from the generated reference until v3 acceptance and forwarding are verified.",
+      "HighTempThermalStorage.fluid": "Omit from the generated reference until v3 acceptance and forwarding are verified."
+    },
+    "outputs": {
+      "Financial.pwf_emissions_cost_CO2_grid": "Omit from the generated reference until v3 job results exposure and return conditions are verified.",
+      "Financial.pwf_emissions_cost_NOx_grid": "Omit from the generated reference until v3 job results exposure and return conditions are verified.",
+      "Financial.pwf_emissions_cost_PM25_grid": "Omit from the generated reference until v3 job results exposure and return conditions are verified.",
+      "Financial.pwf_emissions_cost_SO2_grid": "Omit from the generated reference until v3 job results exposure and return conditions are verified."
+    }
+  }
+}

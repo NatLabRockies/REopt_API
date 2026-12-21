@@ -1,0 +1,124 @@
+{
+  "ColdThermalStorage": {
+    "file": "energy_storage/thermal_storage.jl",
+    "adapter": "storage",
+    "calculated": {
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "total_itc_fraction": ["Site.sector", "Site.federal_procurement_type"]
+    },
+    "cases": [
+      {"id":"cold-storage-defaults","inputs":{},"expected":{"min_gal":0,"max_gal":0,"hot_water_temp_degF":56,"cool_water_temp_degF":44,
+        "internal_efficiency_fraction":0.999999,"soc_min_fraction":0.1,"soc_init_fraction":0.5,"installed_cost_per_gal":1.9,
+        "thermal_decay_rate_fraction":0.0004,"om_cost_per_gal":0,"macrs_option_years":5,"macrs_bonus_fraction":1,
+        "total_itc_fraction":0.3,"total_rebate_per_kwh":0}},
+      {"id":"cold-storage-federal","context":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},"inputs":{},
+       "expected":{"macrs_option_years":0,"macrs_bonus_fraction":0,"total_itc_fraction":0}},
+      {"id":"cold-storage-federal-explicit","context":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},
+       "inputs":{"total_itc_fraction":0.1,"min_gal":100,"max_gal":500},
+       "expected":{"total_itc_fraction":0.1,"min_gal":100,"max_gal":500}},
+      {"id":"cold-storage-macrs-basis-omitted","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5},"expected":{"net_present_cost_per_kwh":20.196}},
+      {"id":"cold-storage-macrs-basis-explicit","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5,"macrs_itc_reduction":1},
+       "transformed":{"macrs_itc_reduction":["net_present_cost_per_kwh"]},"expected":{"net_present_cost_per_kwh":24.2352}}
+    ]
+  },
+  "HotThermalStorage": {
+    "file": "energy_storage/thermal_storage.jl",
+    "adapter": "storage",
+    "calculated": {
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "total_itc_fraction": ["Site.sector", "Site.federal_procurement_type"]
+    },
+    "cases": [
+      {"id":"hot-storage-defaults","inputs":{},"expected":{"min_gal":0,"max_gal":0,"hot_water_temp_degF":180,"cool_water_temp_degF":160,
+        "internal_efficiency_fraction":0.999999,"soc_min_fraction":0.1,"soc_init_fraction":0.5,"installed_cost_per_gal":1.9,
+        "thermal_decay_rate_fraction":0.0004,"om_cost_per_gal":0,"macrs_option_years":5,"macrs_bonus_fraction":1,
+        "total_itc_fraction":0.3,"total_rebate_per_kwh":0,"can_serve_dhw":true,"can_serve_space_heating":true,"can_serve_process_heat":false}},
+      {"id":"hot-storage-federal","context":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},"inputs":{},
+       "expected":{"macrs_option_years":0,"macrs_bonus_fraction":0,"total_itc_fraction":0}},
+      {"id":"hot-storage-explicit","inputs":{"macrs_option_years":7,"hot_water_temp_degF":190,"can_serve_process_heat":true},
+       "expected":{"macrs_option_years":7,"hot_water_temp_degF":190,"can_serve_process_heat":true}},
+      {"id":"hot-storage-macrs-basis-omitted","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5},"expected":{"net_present_cost_per_kwh":12.4418}},
+      {"id":"hot-storage-macrs-basis-explicit","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5,"macrs_itc_reduction":1},
+       "transformed":{"macrs_itc_reduction":["net_present_cost_per_kwh"]},"expected":{"net_present_cost_per_kwh":14.9302}}
+    ]
+  },
+  "HighTempThermalStorage": {
+    "file": "energy_storage/thermal_storage.jl",
+    "adapter": "storage",
+    "calculated": {
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "total_itc_fraction": ["Site.sector", "Site.federal_procurement_type"]
+    },
+    "cases": [
+      {"id":"high-temp-storage-defaults","inputs":{},"expected":{"hot_temp_degF":1065,"cool_temp_degF":554,
+       "internal_efficiency_fraction":0.999999,"soc_min_fraction":0.1,"soc_init_fraction":0.5,"thermal_decay_rate_fraction":0.0004,
+       "macrs_option_years":5,"macrs_bonus_fraction":1,"total_itc_fraction":0.3,"total_rebate_per_kwh":0,
+       "min_kwh":0,"max_kwh":0,"installed_cost_per_kwh":86,"om_cost_per_kwh":0,"can_serve_dhw":false,
+       "can_serve_space_heating":false,"can_serve_process_heat":true,"supply_turbine_only":false,"one_direction_flow":false,
+       "num_charge_hours":4,"num_discharge_hours":10}},
+      {"id":"high-temp-storage-federal","context":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},"inputs":{},
+       "expected":{"macrs_option_years":0,"macrs_bonus_fraction":0,"total_itc_fraction":0}},
+      {"id":"high-temp-storage-explicit","inputs":{"max_kwh":500,"one_direction_flow":true,"num_charge_hours":5},
+       "expected":{"max_kwh":500,"one_direction_flow":true,"num_charge_hours":5}},
+      {"id":"high-temp-storage-macrs-basis-omitted","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5},"expected":{"net_present_cost_per_kwh":26.875}},
+      {"id":"high-temp-storage-macrs-basis-explicit","context":{"financial":{"offtaker_discount_rate_fraction":0,"offtaker_tax_rate_fraction":0.25}},
+       "inputs":{"total_itc_fraction":0.5,"macrs_itc_reduction":1},
+       "transformed":{"macrs_itc_reduction":["net_present_cost_per_kwh"]},"expected":{"net_present_cost_per_kwh":32.25}}
+    ]
+  },
+  "ElectricStorage": {
+    "file": "energy_storage/electric_storage.jl",
+    "adapter": "storage",
+    "calculated": {
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "total_itc_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "size_class": ["ElectricLoad.loads_kw", "ElectricStorage.min_kw", "ElectricStorage.max_kw"],
+      "installed_cost_per_kw": ["ElectricStorage.size_class", "ElectricLoad.loads_kw"],
+      "installed_cost_per_kwh": ["ElectricStorage.size_class", "ElectricLoad.loads_kw"],
+      "installed_cost_constant": ["ElectricStorage.size_class", "ElectricLoad.loads_kw"],
+      "dispatch_strategy": ["ElectricStorage.fixed_soc_series_fraction"],
+      "fixed_soc_series_fraction_tolerance": ["ElectricStorage.fixed_soc_series_fraction"],
+      "soc_init_fraction": ["Settings.off_grid_flag", "ElectricStorage.fixed_soc_series_fraction"],
+      "soc_min_fraction": ["ElectricStorage.dispatch_strategy", "ElectricStorage.fixed_soc_series_fraction"],
+      "can_grid_charge": ["Settings.off_grid_flag"]
+    },
+    "cases": [
+      {"id":"battery-context-defaults","context":{"load_pattern":[15,35]},"inputs":{},"expected":{
+        "min_kw":0,"max_kw":100000,"min_kwh":0,"max_kwh":1000000,"internal_efficiency_fraction":0.975,
+        "inverter_efficiency_fraction":0.96,"rectifier_efficiency_fraction":0.96,"can_grid_charge":true,"can_net_meter":false,
+        "can_wholesale":false,"can_export_beyond_nem_limit":false,"installed_cost_per_kw":705,"installed_cost_per_kwh":616,
+        "installed_cost_constant":0,"replace_cost_per_kw":0,"replace_cost_per_kwh":0,"replace_cost_constant":0,
+        "inverter_replacement_year":10,"battery_replacement_year":10,"cost_constant_replacement_year":10,
+        "om_cost_fraction_of_installed_cost":0.04,"macrs_option_years":5,"macrs_bonus_fraction":1,"macrs_itc_reduction":0.5,
+        "total_itc_fraction":0.3,"total_rebate_per_kw":0,"total_rebate_per_kwh":0,"min_duration_hours":0,"max_duration_hours":100000,
+        "dispatch_strategy":"optimized","soc_min_fraction":0.2,"soc_min_applies_during_outages":false,"soc_init_fraction":0.5,
+        "optimize_soc_init_fraction":false,"fixed_soc_series_fraction_tolerance":null,"size_class":1}},
+      {"id":"battery-context-larger-load","context":{"load_pattern":[500,1500]},"inputs":{},
+       "expected":{"size_class":3,"installed_cost_per_kw":527,"installed_cost_per_kwh":278}},
+      {"id":"battery-context-offgrid-backup","context":{"off_grid":true},
+       "inputs":{"dispatch_strategy":"backup","can_net_meter":true,"can_wholesale":true,"can_export_beyond_nem_limit":true},
+       "expected":{"dispatch_strategy":"backup","can_grid_charge":false,"soc_init_fraction":1,"soc_min_fraction":0.8,
+                   "can_net_meter":false,"can_wholesale":false,"can_export_beyond_nem_limit":false}},
+      {"id":"battery-context-explicit-costs","context":{"sector":"federal","federal_procurement_type":"fedowned_dirpurch"},
+       "inputs":{"size_class":2,"installed_cost_per_kw":450,"installed_cost_per_kwh":300,"installed_cost_constant":1200},
+       "expected":{"size_class":2,"installed_cost_per_kw":450,"installed_cost_per_kwh":300,"installed_cost_constant":1200,
+                   "macrs_option_years":0,"macrs_bonus_fraction":0,"total_itc_fraction":0}},
+      {"id":"battery-context-fixed-soc",
+       "inputs":{"soc_init_fraction":0.8,"soc_min_fraction":0.3,"optimize_soc_init_fraction":true,
+                 "fixed_soc_series_fraction":{"repeat":[0.6,0.7],"count":4380}},
+       "transformed":{"fixed_soc_series_fraction":["fixed_soc_series_fraction","dispatch_strategy","soc_init_fraction"]},
+       "expected":{"dispatch_strategy":"custom_soc","soc_init_fraction":0.6,"soc_min_fraction":0,
+                   "fixed_soc_series_fraction_tolerance":0.02,"optimize_soc_init_fraction":false,
+                   "fixed_soc_series_fraction":{"repeat":[0.6,0.7],"count":4380}}}
+    ]
+  }
+}

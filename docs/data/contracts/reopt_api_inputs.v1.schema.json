@@ -3,6 +3,7 @@
   "$id": "https://github.com/NatLabRockies/REopt_API/docs/contracts/v1/reopt_api_inputs",
   "$ref": "common#/$defs/envelope",
   "properties": {
+    "scope": {"enum": ["pilot", "full"]},
     "groups": {
       "additionalProperties": {
         "type": "object",

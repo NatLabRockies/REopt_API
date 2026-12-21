@@ -1,0 +1,11 @@
+[
+  {"id":"wind-class-lookup","topic":"Wind","inputs":{"Wind":{"size_class":"commercial","max_kw":0}},"expected":{"Wind.installed_cost_per_kw":6782.0}},
+  {"id":"wind-residential-lookup","topic":"Wind","inputs":{"Wind":{"size_class":"residential","max_kw":0}},"expected":{"Wind.installed_cost_per_kw":8960.0}},
+  {"id":"wind-medium-lookup","topic":"Wind","inputs":{"Wind":{"size_class":"medium","max_kw":0}},"expected":{"Wind.installed_cost_per_kw":4368.0}},
+  {"id":"wind-large-lookup","topic":"Wind","inputs":{"Wind":{"size_class":"large","max_kw":0}},"expected":{"Wind.installed_cost_per_kw":3477.0}},
+  {"id":"wind-explicit-zero","topic":"Wind","inputs":{"Wind":{"size_class":"commercial","max_kw":0,"installed_cost_per_kw":0}},"expected":{"Wind.installed_cost_per_kw":0}},
+  {"id":"wind-class-omitted","topic":"Wind","inputs":{"Wind":{"max_kw":0}},"expected":{},"absent":["Wind.installed_cost_per_kw"]},
+  {"id":"wind-class-empty","topic":"Wind","inputs":{"Wind":{"size_class":"","max_kw":0}},"expected":{"Wind.size_class":""},"absent":["Wind.installed_cost_per_kw"]},
+  {"id":"financial-discount-omitted","topic":"Financial","inputs":{"Financial":{}},"expected":{},"absent":["Financial.offtaker_discount_rate_fraction"]},
+  {"id":"financial-discount-explicit","topic":"Financial","inputs":{"Financial":{"offtaker_discount_rate_fraction":0.07}},"expected":{"Financial.offtaker_discount_rate_fraction":0.07}}
+]

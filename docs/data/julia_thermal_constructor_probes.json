@@ -1,0 +1,158 @@
+{
+  "PV": {
+    "file": "pv.jl",
+    "conditional": {
+      "tilt": {
+        "domains": {"PV.array_type": [0, 1, 2, 3, 4]},
+        "cases": [
+          {"when": {"PV.array_type": 0}, "probe": "pv-fixed-ground"},
+          {"when": {"PV.array_type": 1}, "probe": "pv-rooftop-defaults"},
+          {"when": {"PV.array_type": 2}, "probe": "pv-single-axis"},
+          {"when": {"PV.array_type": 3}, "probe": "pv-backtracking"},
+          {"when": {"PV.array_type": 4}, "probe": "pv-dual-axis"}
+        ]
+      }
+    },
+    "calculated": {
+      "azimuth": ["Site.latitude"],
+      "can_net_meter": ["PV.off_grid_flag"],
+      "can_wholesale": ["PV.off_grid_flag"],
+      "can_export_beyond_nem_limit": ["PV.off_grid_flag"],
+      "operating_reserve_required_fraction": ["PV.off_grid_flag"],
+      "installed_cost_per_kw": ["PV.size_class", "PV.array_type", "ElectricLoad.annual_kwh", "Site.roof_squarefeet"],
+      "om_cost_per_kw": ["PV.size_class", "PV.array_type", "ElectricLoad.annual_kwh", "Site.roof_squarefeet"],
+      "federal_itc_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_bonus_fraction": ["Site.sector", "Site.federal_procurement_type"],
+      "macrs_option_years": ["Site.sector", "Site.federal_procurement_type"],
+      "size_class": ["PV.array_type", "ElectricLoad.annual_kwh", "Site.roof_squarefeet"]
+    },
+    "cases": [
+      {"id":"pv-rooftop-defaults","inputs":{"latitude":34,"electric_load_annual_kwh":2000000,"site_roof_squarefeet":50000},
+       "expected":{"array_type":1,"tilt":20,"module_type":0,"losses":0.14,"azimuth":180,"gcr":0.4,"radius":0,
+         "name":"PV","location":"both","existing_kw":0,"min_kw":0,"max_kw":1000000000,"installed_cost_per_kw":1772,"size_class":3,
+         "degradation_fraction":0.005,"macrs_itc_reduction":0.5,"kw_per_square_foot":0.01,"acres_per_kw":0.006,
+         "inv_eff":0.96,"dc_ac_ratio":1.2,"federal_rebate_per_kw":0,"state_ibi_fraction":0,"state_ibi_max":10000000000,
+         "state_rebate_per_kw":0,"state_rebate_max":10000000000,"utility_ibi_fraction":0,"utility_ibi_max":10000000000,
+         "utility_rebate_per_kw":0,"utility_rebate_max":10000000000,"production_incentive_per_kwh":0,
+         "production_incentive_max_benefit":1000000000,"production_incentive_years":1,"production_incentive_max_kw":1000000000,
+         "can_net_meter":true,"can_wholesale":true,"can_export_beyond_nem_limit":true,"can_curtail":true,
+         "operating_reserve_required_fraction":0,"outage_production_fraction":1,"om_cost_per_kw":18,
+         "federal_itc_fraction":0.3,"macrs_bonus_fraction":1,"macrs_option_years":5,"production_factor_series":null}},
+      {"id":"pv-fixed-ground","inputs":{"latitude":-34,"array_type":0},"expected":{"tilt":20,"azimuth":0}},
+      {"id":"pv-single-axis","inputs":{"latitude":34,"array_type":2},"expected":{"tilt":0}},
+      {"id":"pv-backtracking","inputs":{"latitude":34,"array_type":3},"expected":{"tilt":0}},
+      {"id":"pv-dual-axis","inputs":{"latitude":34,"array_type":4},"expected":{"tilt":0}},
+      {"id":"pv-off-grid","inputs":{"latitude":34,"off_grid_flag":true,"installed_cost_per_kw":1800},
+       "expected":{"can_net_meter":false,"can_wholesale":false,"can_export_beyond_nem_limit":false,
+                   "operating_reserve_required_fraction":0.25,"installed_cost_per_kw":1800}},
+      {"id":"pv-federal-industrial-subhourly","inputs":{"latitude":34,"size_class":4,"sector":"federal",
+        "federal_procurement_type":"fedowned_dirpurch","time_steps_per_hour":2,
+        "production_factor_series":{"repeat":[0.0,0.5],"count":4380}},
+       "expected":{"size_class":4,"om_cost_per_kw":19,"federal_itc_fraction":0,"macrs_bonus_fraction":0,"macrs_option_years":0,
+                   "production_factor_series":{"repeat":[0,0,0.5,0.5],"count":4380}}}
+    ]
+  },
+  "CST": {
+    "file": "cst.jl",
+    "calculated": {
+      "acres_per_kw":["CST.tech_type"],"installed_cost_per_kw":["CST.tech_type"],
+      "om_cost_per_kw":["CST.tech_type"],"om_cost_per_kwh":["CST.tech_type"],
+      "macrs_option_years":["CST.tech_type"],"macrs_bonus_fraction":["CST.tech_type"],
+      "can_supply_steam_turbine":["CST.tech_type"],"can_serve_dhw":["CST.tech_type"],
+      "can_serve_space_heating":["CST.tech_type"],"can_serve_process_heat":["CST.tech_type"],
+      "can_waste_heat":["CST.tech_type"],"charge_storage_only":["CST.tech_type"]
+    },
+    "cases": [
+      {"id":"cst-default-type","inputs":{"production_factor":[0,0.5],"elec_consumption_factor_series":[0,0.02]},
+       "expected":{"tech_type":"ptc","min_kw":0,"max_kw":10000000000,"inlet_temp_degF":400,"outlet_temp_degF":70,
+        "acres_per_kw":0.000939,"installed_cost_per_kw":2200,"om_cost_per_kw":33,"om_cost_per_kwh":0,
+        "macrs_option_years":0,"macrs_bonus_fraction":0,"can_supply_steam_turbine":true,"can_serve_dhw":true,
+        "can_serve_space_heating":true,"can_serve_process_heat":true,"can_waste_heat":true,"charge_storage_only":false,
+        "emissions_factor_lb_CO2_per_mmbtu":0,"emissions_factor_lb_NOx_per_mmbtu":0,
+        "emissions_factor_lb_SO2_per_mmbtu":0,"emissions_factor_lb_PM25_per_mmbtu":0}},
+      {"id":"cst-mst","inputs":{"production_factor":[0,0.5],"elec_consumption_factor_series":[0,0.02],"tech_type":"mst"},
+       "transformed":{"production_factor":["production_factor"],"elec_consumption_factor_series":["elec_consumption_factor_series"]},
+       "expected":{"tech_type":"mst","installed_cost_per_kw":1000,"om_cost_per_kw":40,"om_cost_per_kwh":0.0035,
+                   "production_factor":[0,0.5],"elec_consumption_factor_series":[0,0.02]}},
+      {"id":"cst-explicit-cost","inputs":{"production_factor":[0,0.5],"elec_consumption_factor_series":[0,0.02],
+        "installed_cost_per_kw":1800,"can_supply_steam_turbine":false},"expected":{"installed_cost_per_kw":1800,"can_supply_steam_turbine":false}}
+    ]
+  },
+  "ElectricHeater": {
+    "file": "electric_heater.jl",
+    "cases": [
+      {"id":"electric-heater-defaults","inputs":{},
+       "expected":{"cop":1,"macrs_option_years":0,"macrs_bonus_fraction":0,"can_supply_steam_turbine":false,
+                   "can_serve_dhw":true,"can_serve_space_heating":true,"can_serve_process_heat":true}},
+      {"id":"electric-heater-explicit","inputs":{"cop":0.95,"can_supply_steam_turbine":true,"min_mmbtu_per_hour":0.5,
+        "max_mmbtu_per_hour":2,"installed_cost_per_mmbtu_per_hour":58614.214,"om_cost_per_mmbtu_per_hour":293.07107},
+       "transformed":{"min_mmbtu_per_hour":["min_kw"],"max_mmbtu_per_hour":["max_kw"],
+        "installed_cost_per_mmbtu_per_hour":["installed_cost_per_kw"],"om_cost_per_mmbtu_per_hour":["om_cost_per_kw"]},
+       "expected":{"cop":0.95,"can_supply_steam_turbine":true,"min_kw":146.535535,"max_kw":586.14214,
+        "installed_cost_per_kw":200,"om_cost_per_kw":1}}
+    ]
+  },
+  "ASHPSpaceHeater": {
+    "file": "ashp.jl",
+    "calculated": {
+      "sizing_factor":["ASHPSpaceHeater.force_into_system"],"om_cost_per_ton":["ASHPSpaceHeater.force_into_system"],
+      "max_ton":["ASHPSpaceHeater.heating_load","ASHPSpaceHeater.cooling_load","ASHPSpaceHeater.ambient_temp_degF",
+       "ASHPSpaceHeater.can_serve_cooling","ASHPSpaceHeater.min_ton","ASHPSpaceHeater.back_up_temp_threshold_degF",
+       "ASHPSpaceHeater.heating_cop_reference","ASHPSpaceHeater.heating_cf_reference","ASHPSpaceHeater.heating_reference_temps_degF",
+       "ASHPSpaceHeater.cooling_cf_reference","ASHPSpaceHeater.cooling_reference_temps_degF"],
+      "cooling_cop_reference":["ASHPSpaceHeater.can_serve_cooling"],
+      "cooling_cf_reference":["ASHPSpaceHeater.can_serve_cooling"],
+      "cooling_reference_temps_degF":["ASHPSpaceHeater.can_serve_cooling"]
+    },
+    "cases": [
+      {"id":"ashp-space-defaults","inputs":{"ambient_temp_degF":[47,82],"heating_load":[4,0],"cooling_load":[0,3]},
+       "expected":{"can_serve_cooling":true,"force_into_system":false,"force_dispatch":true,"sizing_factor":1,
+        "installed_cost_per_ton":2250,"om_cost_per_ton":40,"macrs_option_years":0,"macrs_bonus_fraction":0,
+        "back_up_temp_threshold_degF":10,"avoided_capex_by_ashp_present_value":0,"max_ton":70.61224489795919,
+        "heating_cop_reference":[1.5,2.3,3.3,4.5],"heating_cf_reference":[0.38,0.64,1,1.4],
+        "heating_reference_temps_degF":[-5,17,47,80],"cooling_cop_reference":[4,3.5,2.9,2.2],
+        "cooling_cf_reference":[1.03,0.98,0.93,0.87],"cooling_reference_temps_degF":[70,82,95,110]}},
+      {"id":"ashp-space-forced","inputs":{"ambient_temp_degF":[47,82],"heating_load":[4,0],"cooling_load":[0,3],"force_into_system":true},
+       "expected":{"force_into_system":true,"sizing_factor":1.1,"om_cost_per_ton":0}},
+       {"id":"ashp-space-custom-curves","inputs":{"ambient_temp_degF":[40,80],"heating_load":[6,0],"cooling_load":[0,6],
+        "min_ton":2,"max_ton":200,"min_allowable_peak_capacity_fraction":0.5,
+        "heating_cop_reference":[2,4],"heating_cf_reference":[0.5,1.5],"heating_reference_temps_degF":[20,60],
+        "cooling_cop_reference":[4,2],"cooling_cf_reference":[1,0.5],"cooling_reference_temps_degF":[60,100]},
+       "transformed":{"min_ton":["min_kw"],"min_allowable_peak_capacity_fraction":["min_allowable_kw"]},
+       "expected":{"heating_cop":[3,4],"heating_cf":[1,1.5],"cooling_cop":[4,3],"cooling_cf":[1,0.75],"max_ton":140,
+        "min_kw":7.0337,"min_allowable_kw":4}},
+       {"id":"ashp-space-no-cooling","inputs":{"ambient_temp_degF":[0,47],"heating_load":[4,0],"can_serve_cooling":false,
+        "min_allowable_ton":1},
+       "transformed":{"min_allowable_ton":["min_allowable_kw"]},
+       "expected":{"heating_cop":[1,3.3],"heating_cf":[1,1],"cooling_cop":[],"cooling_cf":[],
+        "cooling_cop_reference":[],"cooling_cf_reference":[],"cooling_reference_temps_degF":[],
+        "max_ton":40,"min_allowable_kw":3.51685}}
+    ]
+  },
+  "ASHPWaterHeater": {
+    "file": "ashp.jl",
+    "calculated": {
+      "sizing_factor":["ASHPWaterHeater.force_into_system"],"om_cost_per_ton":["ASHPWaterHeater.force_into_system"],
+      "max_ton":["ASHPWaterHeater.heating_load","ASHPWaterHeater.ambient_temp_degF","ASHPWaterHeater.min_ton",
+       "ASHPWaterHeater.back_up_temp_threshold_degF","ASHPWaterHeater.heating_cop_reference","ASHPWaterHeater.heating_cf_reference",
+       "ASHPWaterHeater.heating_reference_temps_degF"]
+    },
+    "cases": [
+      {"id":"ashp-water-defaults","inputs":{"ambient_temp_degF":[47,82],"heating_load":[4,3]},
+       "expected":{"force_into_system":false,"force_dispatch":true,"sizing_factor":1,"installed_cost_per_ton":2250,
+        "om_cost_per_ton":40,"macrs_option_years":0,"macrs_bonus_fraction":0,"back_up_temp_threshold_degF":10,
+        "avoided_capex_by_ashp_present_value":0,"max_ton":40,"heating_cop_reference":[1.5,2.3,3.3,4.5],
+        "heating_cf_reference":[0.38,0.64,1,1.4],"heating_reference_temps_degF":[-5,17,47,80]}},
+      {"id":"ashp-water-forced","inputs":{"ambient_temp_degF":[47,82],"heating_load":[4,3],"force_into_system":true},
+       "expected":{"force_into_system":true,"sizing_factor":1.1,"om_cost_per_ton":0}},
+       {"id":"ashp-water-custom-curves","inputs":{"ambient_temp_degF":[40,80],"heating_load":[8,0],
+        "min_ton":1,"max_ton":0.5,"min_allowable_peak_capacity_fraction":0.25,
+        "heating_cop_reference":[2,4],"heating_cf_reference":[0.5,1.5],"heating_reference_temps_degF":[20,60]},
+       "transformed":{"min_ton":["min_kw"],"min_allowable_peak_capacity_fraction":["min_allowable_kw"]},
+       "expected":{"heating_cop":[3,4],"heating_cf":[1,1.5],"max_ton":1,"min_kw":3.51685,"min_allowable_kw":2}},
+       {"id":"ashp-water-explicit-minimum","inputs":{"ambient_temp_degF":[0,47],"heating_load":[4,0],"min_allowable_ton":0.5},
+       "transformed":{"min_allowable_ton":["min_allowable_kw"]},
+       "expected":{"heating_cop":[1,3.3],"heating_cf":[1,1],"max_ton":40,"min_allowable_kw":1.758425}}
+    ]
+  }
+}
