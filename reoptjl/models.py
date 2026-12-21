@@ -2138,6 +2138,32 @@ class ElectricUtilityInputs(BaseModel, models.Model):
         help_text=("Fraction of energy supplied by the grid that is renewable. Can be scalar or timeseries (aligned with time_steps_per_hour).")
     )
 
+    grid_import_limit_kw = ArrayField(
+        models.FloatField(
+            blank=True,
+            validators=[
+                MinValueValidator(0)
+            ]
+        ),
+        default=list,
+        blank=True,
+        help_text=("Maximum power that can be purchased from the grid [kW]. Can be a scalar (applied to every time step), "
+                   "a list of 12 monthly values, or a time series of values for every time step.")
+    )
+
+    grid_export_limit_kw = ArrayField(
+        models.FloatField(
+            blank=True,
+            validators=[
+                MinValueValidator(0)
+            ]
+        ),
+        default=list,
+        blank=True,
+        help_text=("Maximum power that can be exported to the grid [kW]. Can be a scalar (applied to every time step), "
+                   "a list of 12 monthly values, or a time series of values for every time step.")
+    )
+
     def clean(self):
         error_messages = {}
 
@@ -9997,6 +10023,7 @@ REopt.jl expects a scalar, not a length-1 vector, for these inputs. Scalar and m
 '''
 SCALAR_OR_VECTOR_INPUTS = {
     "ElectricTariff": ["wholesale_rate", "export_rate_beyond_net_metering_limit"],
+    "ElectricUtility": ["grid_import_limit_kw", "grid_export_limit_kw"],
     "ExistingBoiler": ["fuel_cost_per_mmbtu"],
     "Boiler": ["fuel_cost_per_mmbtu"],
     "CHP": ["fuel_cost_per_mmbtu", "fuel2_cost_per_mmbtu"],

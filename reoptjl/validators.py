@@ -431,6 +431,9 @@ class InputValidator(object):
                 if len(self.models["ElectricUtility"].__getattribute__(emissions_factor_input)) > 1:
                     self.clean_time_series("ElectricUtility", emissions_factor_input)
 
+            for grid_limit_input in ["grid_import_limit_kw", "grid_export_limit_kw"]:
+                self.clean_time_series("ElectricUtility", grid_limit_input, passthrough_lengths=(1, 12))
+
             if self.models["ElectricUtility"].outage_start_time_step:
                 if self.models["ElectricUtility"].outage_start_time_step > max_ts:
                     self.add_validation_error("ElectricUtility", "outage_start_time_step",
