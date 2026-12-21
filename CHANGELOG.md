@@ -25,6 +25,16 @@ Classify the change according to the following categories:
     ##### Removed
     ### Patches
 
+## max-import-export
+### Minor Updates
+##### Added
+- `reoptjl/models.py`: **ElectricUtilityInputs** inputs **grid_import_limit_kw**, **grid_export_limit_kw** and **apply_grid_limits_in_bau**
+- `reoptjl/models.py`: **FinancialInputs** inputs **other_capital_costs_bau** and **other_annual_costs_bau**
+- `reoptjl/models.py`: **FinancialOutputs** outputs **year_one_other_annual_costs_before_tax**, **year_one_other_annual_costs_before_tax_bau**, **year_one_other_annual_costs_after_tax**, **year_one_other_annual_costs_after_tax_bau**, **lifecycle_other_capital_costs_bau** and **lifecycle_other_annual_costs_after_tax_bau**
+##### Changed
+- `reoptjl/models.py`: Renamed **FinancialInputs** inputs **offgrid_other_capital_costs** to **other_capital_costs_optimal** and **offgrid_other_annual_costs** to **other_annual_costs_optimal**
+- `reoptjl/models.py`: Renamed **FinancialOutputs** outputs **lifecycle_offgrid_other_capital_costs** to **lifecycle_other_capital_costs** and **lifecycle_offgrid_other_annual_costs_after_tax** to **lifecycle_other_annual_costs_after_tax**
+
 ## v3.25.0
 ### Minor Updates
 ##### Added

@@ -91,7 +91,7 @@ class TestJobEndpoint(ResourceTestCaseMixin, TransactionTestCase):
         self.assertAlmostEqual(results["ElectricTariff"]["year_one_bill_before_tax"], 0.0)
         self.assertAlmostEqual(results["ElectricLoad"]["offgrid_load_met_fraction"], 0.99999, places=-2)
         self.assertAlmostEqual(sum(results["ElectricLoad"]["offgrid_load_met_series_kw"]), 8760.0, places=-1)
-        self.assertAlmostEqual(results["Financial"]["lifecycle_offgrid_other_annual_costs_after_tax"], 0.0, places=-2)
+        self.assertAlmostEqual(results["Financial"]["lifecycle_other_annual_costs_after_tax"], 0.0, places=-2)
     
     def test_process_reopt_error(self):
         """

@@ -806,17 +806,17 @@ class FinancialInputs(BaseModel, models.Model):
                    "the outage_start_time_steps, outage_durations, and outage_probabilities inputs, and do not "
                    "apply when modeling a single outage using outage_start_time_step and outage_end_time_step.")
     )
-    offgrid_other_capital_costs = models.FloatField(
+    other_capital_costs_optimal = models.FloatField(
             validators=[
                 MinValueValidator(0),
-                MaxValueValidator(1e6)
+                MaxValueValidator(1e7)
             ],
             blank=True,
             null=True,
             default=0.0,
-            help_text=("Only applicable when off_grid_flag is true, applies a straight-line depreciation to this capex cost, reducing taxable income.")
+            help_text=("Additional up-front capital cost in the optimal case only, incurred by the owner (the third party if third_party_ownership is true). Straight-line depreciation is applied over analysis_years, reducing the owner's taxable income.")
     )
-    offgrid_other_annual_costs = models.FloatField(
+    other_annual_costs_optimal = models.FloatField(
         validators=[
             MinValueValidator(0),
             MaxValueValidator(1e6)
@@ -824,7 +824,27 @@ class FinancialInputs(BaseModel, models.Model):
         blank=True,
         null=True,
         default=0.0,
-        help_text=("Only applicable when off_grid_flag is true. These per year costs are considered tax deductible for owner.")
+        help_text=("Additional annual cost in the optimal case only, incurred by the owner (the third party if third_party_ownership is true). Escalated at om_cost_escalation_rate_fraction and tax deductible for the owner. Costs are per year.")
+    )
+    other_capital_costs_bau = models.FloatField(
+            validators=[
+                MinValueValidator(0),
+                MaxValueValidator(1e7)
+            ],
+            blank=True,
+            null=True,
+            default=0.0,
+            help_text=("Additional up-front capital cost in the BAU case only, always incurred by the site (offtaker), even if third_party_ownership is true. Straight-line depreciation is applied over analysis_years, reducing the offtaker's taxable income.")
+    )
+    other_annual_costs_bau = models.FloatField(
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(1e6)
+        ],
+        blank=True,
+        null=True,
+        default=0.0,
+        help_text=("Additional annual cost in the BAU case only, always incurred by the site (offtaker), even if third_party_ownership is true. Escalated at om_cost_escalation_rate_fraction and tax deductible for the offtaker. Costs are per year.")
     )
     min_initial_capital_costs_before_incentives = models.FloatField(
         validators=[
@@ -1102,27 +1122,27 @@ class FinancialOutputs(BaseModel, models.Model):
     )
     year_one_total_operating_cost_before_tax = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) costs, before tax.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) costs, before tax.")
     )
     year_one_total_operating_cost_before_tax_bau = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) costs, before tax in the BAU case.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) costs, before tax in the BAU case.")
     )
     year_one_total_operating_cost_after_tax = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) costs, after tax.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) costs, after tax.")
     )
     year_one_total_operating_cost_after_tax_bau = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) costs, after tax in the BAU case.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) costs, after tax in the BAU case.")
     )
     year_one_total_operating_cost_savings_before_tax = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) cost savings compared to BAU case, before tax.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) cost savings compared to BAU case, before tax.")
     )
     year_one_total_operating_cost_savings_after_tax = models.FloatField(
         null=True, blank=True,
-        help_text=("Year one total operating (electricity, fuel, O&M) cost savings compared to BAU case, after tax.")
+        help_text=("Year one total operating (electricity, fuel, O&M, and other annual) cost savings compared to BAU case, after tax.")
     )
     simple_payback_years = models.FloatField(
         null=True, blank=True,
@@ -1198,13 +1218,13 @@ class FinancialOutputs(BaseModel, models.Model):
         null=True, blank=True,
         help_text=("Component of lifecycle costs (LCC). Net capital costs for all generation technologies."
                     "Costs are given in present value, including replacement costs and incentives."
-                    "This value does not include offgrid_other_capital_costs.")
+                    "This value does not include other_capital_costs_optimal.")
     )
     lifecycle_storage_capital_costs = models.FloatField(
         null=True, blank=True,
         help_text=("Component of lifecycle costs (LCC). Net capital costs for all storage technologies."
                     "Value is in present value, including replacement costs and incentives."
-                    "This value does not include offgrid_other_capital_costs.")
+                    "This value does not include other_capital_costs_optimal.")
     )
     lifecycle_om_costs_after_tax = models.FloatField(
         null=True, blank=True,
@@ -1246,14 +1266,39 @@ class FinancialOutputs(BaseModel, models.Model):
         null=True, blank=True,
         help_text=("BAU Component of lifecycle costs (LCC). This value is the present value of all production-based incentives, after tax.")
     )
-    lifecycle_offgrid_other_annual_costs_after_tax = models.FloatField(
+    lifecycle_other_annual_costs_after_tax = models.FloatField(
         null=True, blank=True,
-        help_text=("Component of lifecycle costs (LCC). This value is the present value of offgrid_other_annual_costs over the analysis period, after tax.")
+        help_text=("Component of lifecycle costs (LCC). This value is the present value of other_annual_costs_optimal over the analysis period, after tax.")
     )
-    lifecycle_offgrid_other_capital_costs = models.FloatField(
+    lifecycle_other_capital_costs = models.FloatField(
         null=True, blank=True,
-        help_text=("Component of lifecycle costs (LCC). This value is equal to offgrid_other_capital_costs with straight line depreciation applied"
+        help_text=("Component of lifecycle costs (LCC). This value is equal to other_capital_costs_optimal with straight line depreciation applied"
                     " over the analysis period. The depreciation expense is assumed to reduce the owner's taxable income.")
+    )
+    lifecycle_other_annual_costs_after_tax_bau = models.FloatField(
+        null=True, blank=True,
+        help_text=("BAU Component of lifecycle costs (LCC). This value is the present value of other_annual_costs_bau over the analysis period, after tax.")
+    )
+    lifecycle_other_capital_costs_bau = models.FloatField(
+        null=True, blank=True,
+        help_text=("BAU Component of lifecycle costs (LCC). This value is equal to other_capital_costs_bau with straight line depreciation applied"
+                    " over the analysis period. The depreciation expense is assumed to reduce the offtaker's taxable income.")
+    )
+    year_one_other_annual_costs_before_tax = models.FloatField(
+        null=True, blank=True,
+        help_text=("Year one other_annual_costs_optimal, before tax.")
+    )
+    year_one_other_annual_costs_before_tax_bau = models.FloatField(
+        null=True, blank=True,
+        help_text=("Year one other_annual_costs_bau, before tax in the BAU case.")
+    )
+    year_one_other_annual_costs_after_tax = models.FloatField(
+        null=True, blank=True,
+        help_text=("Year one other_annual_costs_optimal, after the owner's tax.")
+    )
+    year_one_other_annual_costs_after_tax_bau = models.FloatField(
+        null=True, blank=True,
+        help_text=("Year one other_annual_costs_bau, after the offtaker's tax in the BAU case.")
     )
     lifecycle_outage_cost = models.FloatField(
         null=True, blank=True,
@@ -2136,6 +2181,39 @@ class ElectricUtilityInputs(BaseModel, models.Model):
         ),
         default=list, blank=True,
         help_text=("Fraction of energy supplied by the grid that is renewable. Can be scalar or timeseries (aligned with time_steps_per_hour).")
+    )
+
+    grid_import_limit_kw = ArrayField(
+        models.FloatField(
+            blank=True,
+            validators=[
+                MinValueValidator(0)
+            ]
+        ),
+        default=list,
+        blank=True,
+        help_text=("Maximum power that can be purchased from the grid [kW]. Can be a scalar (applied to every time step), "
+                   "a list of 12 monthly values, or a time series of values for every time step.")
+    )
+
+    grid_export_limit_kw = ArrayField(
+        models.FloatField(
+            blank=True,
+            validators=[
+                MinValueValidator(0)
+            ]
+        ),
+        default=list,
+        blank=True,
+        help_text=("Maximum power that can be exported to the grid [kW]. Can be a scalar (applied to every time step), "
+                   "a list of 12 monthly values, or a time series of values for every time step.")
+    )
+
+    apply_grid_limits_in_bau = models.BooleanField(
+        default=True,
+        blank=True,
+        help_text=("If True, grid_import_limit_kw and grid_export_limit_kw are also applied in the BAU case. "
+                   "Set to False to ignore the grid limits in the BAU case.")
     )
 
     def clean(self):
@@ -9997,6 +10075,7 @@ REopt.jl expects a scalar, not a length-1 vector, for these inputs. Scalar and m
 '''
 SCALAR_OR_VECTOR_INPUTS = {
     "ElectricTariff": ["wholesale_rate", "export_rate_beyond_net_metering_limit"],
+    "ElectricUtility": ["grid_import_limit_kw", "grid_export_limit_kw"],
     "ExistingBoiler": ["fuel_cost_per_mmbtu"],
     "Boiler": ["fuel_cost_per_mmbtu"],
     "CHP": ["fuel_cost_per_mmbtu", "fuel2_cost_per_mmbtu"],
